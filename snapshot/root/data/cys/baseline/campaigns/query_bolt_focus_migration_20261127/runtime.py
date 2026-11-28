@@ -91,17 +91,28 @@ def supervise(role):
             combined_failures=list(failures.values())+remote.get('failures',[])
             if remote_admitted and not remote_fresh:
                 combined_failures.append(dict(host='LLMOptimizer5',reason='Host-local supervisor heartbeat stale; no automatic SQL replay'))
+            additional=[];additional_capacity=0;additional_admitted=0
+            for host in ('LLMOptimizer4','LLMOptimizer5'):
+                extra_policy=load(ROOT/f'scale_{host}.json',{})
+                extra_state=load(ROOT/f'scale_{host}.status.json',{})
+                additional_capacity+=len(extra_policy.get('workers',[]))
+                admitted=extra_policy.get('admitted_workers',0);additional_admitted+=admitted
+                if extra_state and time.time()-extra_state.get('at',0)<60:
+                    additional.extend(extra_state.get('workers',[]))
+                    combined_failures.extend(extra_state.get('failures',[]))
+                elif admitted:
+                    combined_failures.append(dict(host=host,reason='Additional-worker supervisor heartbeat stale; no automatic SQL replay'))
             status.update(supervisor=str(ROOT/'runtime.py'),controller_host='LLMOptimizer4',
-                          allocation_amendment=str(ROOT/'placement.json'),vae_replicas=16,
-                          admitted_worker_slots=policy['admitted_workers']+remote_admitted,
-                          live_worker_slots=len(live)+len(remote_workers),worker_capacity=30,
-                          worker_hosts={'LLMOptimizer4':len(live),'LLMOptimizer5':len(remote_workers)},
+                          allocation_amendment=str(ROOT/'placement.json'),vae_replicas=len(load(ROOT/'vae_services.json')['services']),
+                          admitted_worker_slots=policy['admitted_workers']+remote_admitted+additional_admitted,
+                          live_worker_slots=len(live)+len(remote_workers)+len(additional),worker_capacity=len(policy['workers'])+len(load(ROOT/'placement_cpu5.json',{}).get('workers',[]))+additional_capacity,
+                          worker_hosts={'LLMOptimizer4':len(live)+sum(r['host']=='LLMOptimizer4' for r in additional),'LLMOptimizer5':len(remote_workers)+sum(r['host']=='LLMOptimizer5' for r in additional)},
                           failures=combined_failures,optimizer2_required=False,at=time.time())
             if combined_failures and status['status']=='running':status['status']='degraded'
             atomic(BOLT/'status.json',status)
             atomic(BOLT/'control/workers.process.json',dict(host='LLMOptimizer4',supervisor=str(ROOT/'runtime.py'),
                 workers=[dict(slot=s['slot'],host=s['host'],pid=r['pid'],start_ticks=r['start_ticks']) for s,r in live]+
-                    [dict(slot=r['slot'],host=r['host'],pid=r['pid'],start_ticks=r['start_ticks']) for r in remote_workers],at=time.time()))
+                    [dict(slot=r['slot'],host=r['host'],pid=r['pid'],start_ticks=r['start_ticks']) for r in remote_workers+additional],at=time.time()))
             if status['completed_tasks']==status['total_tasks']:return
         atomic(ROOT/f'{role}.status.json',dict(role=role,host=me['host'],live=len(live),
                failures=failures,processes=[dict(label=label,**(load(ROOT/'processes'/f'{label}.json') or {})) for label,_,_ in jobs],at=time.time()))

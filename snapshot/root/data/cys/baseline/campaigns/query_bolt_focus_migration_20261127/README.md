@@ -1,5 +1,59 @@
 # BOLT-focused query migration — 27 November 2026
 
+## Live capacity expansion — 28 November, evening
+
+The user authorized maximum useful query concurrency across both CPU hosts and
+additional VAE inference capacity. The existing 30 SQL workers, their database
+settings, model weights, scientific recipe and task histories were retained.
+Fourteen isolated PostgreSQL copies were added, seven per CPU host, increasing
+capacity to 44 workers (22 per host). At admission there were exactly 44 runnable
+incomplete tasks. The seven quarantined tasks remain quarantined; no fallback
+scope, SQL retry or measurement policy was changed.
+
+New clusters use the verified cleanly stopped `databases/LLMOptimizer4/w22`
+source. Every copied file was hashed, and each tablespace points to an isolated
+scratch directory. Each cluster passed pg_hint_plan, table row-count, directory
+ownership and CPU-affinity checks before admission. Copies and scratch are on
+shared storage because existing RAM disks are nearly full. Placement is a new
+measurement environment boundary recorded in `scale_20261128/`, not a guarantee
+of identical wall-clock SQL timings to RAM-backed workers.
+
+The two containers expose 96 logical CPUs but enforce a quota of 64 CPU
+equivalents each. Original workers retain logical CPU IDs 0–59; the additional
+seven workers use disjoint IDs 60–87 (three PostgreSQL plus one optimizer CPU
+per worker). Thus 88 affinity IDs are allocated on each host while the enforced
+quota remains 64; admission uses actual CPU consumption and memory headroom.
+The staged checks showed neither CPU throttling nor OOM events. This allocation
+does not assert 88 physical cores or full CPU saturation.
+
+VAE services increased from 16 to 24 on the same sixteen A16 GPUs, with 24
+distinct CPU affinity IDs on Optimizer3's 28-CPU quota. The original sixteen
+services/connections remain live. New workers use eight additional independently
+forwarded endpoints on ports 24316–24323. The new VAEs use the identical frozen
+train80 and retrieval checkpoints, precision, request seeds and inference code.
+Explicit model requests remain deterministic; no synthetic load is submitted
+to inflate GPU utilization. More services do not guarantee GPU saturation.
+
+`scale_LLMOptimizer{4,5}.json` contains the extra placement. `scale_workers.py`
+supervises additions independently; `scale_provision.py` creates verified
+database copies, and `scale_admit.py` admits checked databases in stages 2 → 4
+→ 7 per host. `scale_sample.py` records bounded CPU/memory/GPU and VAE queue
+measurements. `scale_LLMOptimizer{4,5}.status.json` contains live health; the main
+controller aggregates these workers without confusing remote PIDs with local
+ones. A crashed SQL worker is reported and is never automatically replayed.
+
+All new processes are detached from the interactive session. To inspect:
+
+```
+cat /root/data/cys/baseline/campaigns/query_bolt30_lolbo_total800_20261123/status.json
+cat /root/data/cys/baseline/campaigns/query_bolt_focus_migration_20261127/scale_LLMOptimizer4.status.json
+cat /root/data/cys/baseline/campaigns/query_bolt_focus_migration_20261127/scale_LLMOptimizer5.status.json
+```
+
+The following original deployment description records the earlier 30-worker,
+16-VAE configuration; use live status and the expansion records for current
+capacity. Additional capacity will become idle as the finite query queue drains.
+
 The migration is implemented and running. All durable experiment data and new
 operational code are under this shared campaign directory. LLMOptimizer2 has not
 been shut down.

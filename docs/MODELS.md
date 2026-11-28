@@ -7,8 +7,11 @@ Final trained variants remain distinct even when only one was used by a given
 evaluation. Intermediate checkpoints, optimizer states and training RNG are
 excluded from these model bundles.
 
-Hugging Face publication is **pending the destination namespace and write
-authentication**. No model has been uploaded by this migration yet. Prepared
+Hugging Face publication is **pending the destination namespace and working
+network access**. Credentials were configured on 28 November, but direct HTTPS
+access to `huggingface.co` failed from all four campaign servers, so authenticated
+identity and write access have not yet been verified. No model has been uploaded
+by this migration yet. Prepared
 bundles live on shared storage at `/root/data/discreteDomains-final-models/hf`;
 ordinary immutable model files are linked to their original paths so preparation
 does not duplicate tens of GiB. Transfer the actual files, not these local links.

@@ -13,8 +13,9 @@ def main():
     import run_lolbo
     original=run_lolbo.QueryVAEBackend
     endpoints=policy['vae_endpoints']
-    if len(endpoints)!=16 or len(set(endpoints))!=16:
-        raise RuntimeError('Expected sixteen independent forwarded VAE endpoints')
+    expected=policy.get('vae_endpoint_count',16)
+    if expected not in (8,16,24) or len(endpoints)!=expected or len(set(endpoints))!=expected:
+        raise RuntimeError('Unexpected forwarded VAE endpoint allocation')
 
     class PlacedVAE(original):
         def __init__(self,*args,**kwargs):

@@ -137,9 +137,10 @@ def upload(folder, namespace, receipts):
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', namespace):
         raise ValueError('Supply a Hugging Face user or organization namespace')
     manifest = json.loads((folder/'payload-manifest.json').read_text())
-    verify_payload(folder, manifest)
     api = HfApi()
     api.whoami()  # Uses hf auth login / HF_TOKEN; never log the token.
+    # Fail on missing authentication/network before hashing large immutable banks.
+    verify_payload(folder, manifest)
     repo_id = f"{namespace}/discrete-domains-{manifest['model']['id']}"
     try:
         existing = api.model_info(repo_id)

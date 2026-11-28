@@ -1,5 +1,26 @@
 # Migration validation
 
+## Evening refresh on 28 November 2026
+
+- All 32,730 captured source hashes and ten required entry points passed the
+  snapshot verifier, with fourteen Python environment exports and PostgreSQL
+  specifications present.
+- The snapshot includes the additional isolated PostgreSQL provisioning,
+  admission and supervision code for 44 total BOLT workers and 24 VAE services,
+  plus the queued query RGPE implementation. Historical status JSON files
+  describe their capture time; they are not live deployment instructions.
+- Nineteen operational placement and fallback checks passed in the deployed
+  `bolt_clean_venv` environment. All fourteen added SQL workers saved new
+  measurements; resource samples and verification evidence are preserved in
+  the campaign's `scale_20261128` directory.
+- All 29 final-model bundles are prepared, totaling 420,374,215,279 bytes.
+  Hugging Face credentials are present on the source host, but direct HTTPS
+  access to `huggingface.co` failed from all four campaign servers. No Hugging
+  Face upload or authenticated identity verification is claimed by this check.
+
+The uploader checks authentication before hashing the large payloads. A working
+outbound route and the destination username/organization are needed to publish.
+
 ## Refresh on 28 November 2026
 
 - All 32,596 source/configuration/workload hashes matched the refreshed inventory,

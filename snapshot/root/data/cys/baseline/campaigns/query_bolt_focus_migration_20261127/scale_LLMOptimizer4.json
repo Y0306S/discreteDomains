@@ -1,0 +1,165 @@
+{
+  "recipe_sha256": "19b6d341ecd5011d541b8ba1dd914b0625d649144b0f45f8cbd0302fa4198968",
+  "host": "LLMOptimizer4",
+  "workers": [
+    {
+      "slot": 30,
+      "index": 230,
+      "host": "LLMOptimizer4",
+      "method": "bolt",
+      "optimizer_cpu": 63,
+      "postgres_cpus": [
+        60,
+        61,
+        62
+      ],
+      "db_port": 20600,
+      "pgdata": "/root/data/cys/baseline/campaigns/query_bolt_focus_migration_20261127/scale_20261128/LLMOptimizer4/databases/w00",
+      "temp_tablespace_dir": "/root/data/cys/baseline/campaigns/query_bolt_focus_migration_20261127/scale_20261128/LLMOptimizer4/scratch/w00"
+    },
+    {
+      "slot": 31,
+      "index": 231,
+      "host": "LLMOptimizer4",
+      "method": "bolt",
+      "optimizer_cpu": 67,
+      "postgres_cpus": [
+        64,
+        65,
+        66
+      ],
+      "db_port": 20601,
+      "pgdata": "/root/data/cys/baseline/campaigns/query_bolt_focus_migration_20261127/scale_20261128/LLMOptimizer4/databases/w01",
+      "temp_tablespace_dir": "/root/data/cys/baseline/campaigns/query_bolt_focus_migration_20261127/scale_20261128/LLMOptimizer4/scratch/w01"
+    },
+    {
+      "slot": 32,
+      "index": 232,
+      "host": "LLMOptimizer4",
+      "method": "bolt",
+      "optimizer_cpu": 71,
+      "postgres_cpus": [
+        68,
+        69,
+        70
+      ],
+      "db_port": 20602,
+      "pgdata": "/root/data/cys/baseline/campaigns/query_bolt_focus_migration_20261127/scale_20261128/LLMOptimizer4/databases/w02",
+      "temp_tablespace_dir": "/root/data/cys/baseline/campaigns/query_bolt_focus_migration_20261127/scale_20261128/LLMOptimizer4/scratch/w02"
+    },
+    {
+      "slot": 33,
+      "index": 233,
+      "host": "LLMOptimizer4",
+      "method": "bolt",
+      "optimizer_cpu": 75,
+      "postgres_cpus": [
+        72,
+        73,
+        74
+      ],
+      "db_port": 20603,
+      "pgdata": "/root/data/cys/baseline/campaigns/query_bolt_focus_migration_20261127/scale_20261128/LLMOptimizer4/databases/w03",
+      "temp_tablespace_dir": "/root/data/cys/baseline/campaigns/query_bolt_focus_migration_20261127/scale_20261128/LLMOptimizer4/scratch/w03"
+    },
+    {
+      "slot": 34,
+      "index": 234,
+      "host": "LLMOptimizer4",
+      "method": "bolt",
+      "optimizer_cpu": 79,
+      "postgres_cpus": [
+        76,
+        77,
+        78
+      ],
+      "db_port": 20604,
+      "pgdata": "/root/data/cys/baseline/campaigns/query_bolt_focus_migration_20261127/scale_20261128/LLMOptimizer4/databases/w04",
+      "temp_tablespace_dir": "/root/data/cys/baseline/campaigns/query_bolt_focus_migration_20261127/scale_20261128/LLMOptimizer4/scratch/w04"
+    },
+    {
+      "slot": 35,
+      "index": 235,
+      "host": "LLMOptimizer4",
+      "method": "bolt",
+      "optimizer_cpu": 83,
+      "postgres_cpus": [
+        80,
+        81,
+        82
+      ],
+      "db_port": 20605,
+      "pgdata": "/root/data/cys/baseline/campaigns/query_bolt_focus_migration_20261127/scale_20261128/LLMOptimizer4/databases/w05",
+      "temp_tablespace_dir": "/root/data/cys/baseline/campaigns/query_bolt_focus_migration_20261127/scale_20261128/LLMOptimizer4/scratch/w05"
+    },
+    {
+      "slot": 36,
+      "index": 236,
+      "host": "LLMOptimizer4",
+      "method": "bolt",
+      "optimizer_cpu": 87,
+      "postgres_cpus": [
+        84,
+        85,
+        86
+      ],
+      "db_port": 20606,
+      "pgdata": "/root/data/cys/baseline/campaigns/query_bolt_focus_migration_20261127/scale_20261128/LLMOptimizer4/databases/w06",
+      "temp_tablespace_dir": "/root/data/cys/baseline/campaigns/query_bolt_focus_migration_20261127/scale_20261128/LLMOptimizer4/scratch/w06"
+    }
+  ],
+  "admitted_workers": 7,
+  "vae_endpoints": [
+    "http://127.0.0.1:24316",
+    "http://127.0.0.1:24317",
+    "http://127.0.0.1:24318",
+    "http://127.0.0.1:24319",
+    "http://127.0.0.1:24320",
+    "http://127.0.0.1:24321",
+    "http://127.0.0.1:24322",
+    "http://127.0.0.1:24323"
+  ],
+  "vae_endpoint_count": 8,
+  "forward_command": [
+    "ssh",
+    "-N",
+    "-T",
+    "-i",
+    "/root/.ssh/bolt_focus_vae",
+    "-o",
+    "IdentitiesOnly=yes",
+    "-o",
+    "UserKnownHostsFile=/root/.ssh/bolt_focus_known_hosts",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ExitOnForwardFailure=yes",
+    "-o",
+    "ServerAliveInterval=20",
+    "-o",
+    "ServerAliveCountMax=3",
+    "-p",
+    "36449",
+    "-L",
+    "127.0.0.1:24316:127.0.0.1:23316",
+    "-L",
+    "127.0.0.1:24317:127.0.0.1:23317",
+    "-L",
+    "127.0.0.1:24318:127.0.0.1:23318",
+    "-L",
+    "127.0.0.1:24319:127.0.0.1:23319",
+    "-L",
+    "127.0.0.1:24320:127.0.0.1:23320",
+    "-L",
+    "127.0.0.1:24321:127.0.0.1:23321",
+    "-L",
+    "127.0.0.1:24322:127.0.0.1:23322",
+    "-L",
+    "127.0.0.1:24323:127.0.0.1:23323",
+    "root@ssh-cn-huabei1.ebcloud.com"
+  ],
+  "cpu_quota": 64,
+  "affinity_slots": 88,
+  "oversubscription_policy": "Additional disjoint logical CPUs; admission based on measured quota consumption and memory",
+  "at": 1795876946.265429
+}
