@@ -7,11 +7,12 @@ Final trained variants remain distinct even when only one was used by a given
 evaluation. Intermediate checkpoints, optimizer states and training RNG are
 excluded from these model bundles.
 
-Hugging Face publication is **pending the destination namespace and working
-network access**. Credentials were configured on 28 November, but direct HTTPS
-access to `huggingface.co` failed from all four campaign servers, so authenticated
-identity and write access have not yet been verified. No model has been uploaded
-by this migration yet. Prepared
+Hugging Face publication is in progress under **`shansoround`**, using the
+user-authorized `HF_ENDPOINT=https://hf-mirror.com` because direct HTTPS to
+`huggingface.co` is unavailable on the campaign hosts. Authentication, private
+repository creation and verified model uploads succeeded through that endpoint.
+The live receipt, rather than this static document, identifies completed bundles.
+Prepared
 bundles live on shared storage at `/root/data/discreteDomains-final-models/hf`;
 ordinary immutable model files are linked to their original paths so preparation
 does not duplicate tens of GiB. Transfer the actual files, not these local links.
@@ -75,14 +76,15 @@ Reconstruction preserves model rows and their exact payloads; SQLite container
 bytes can differ. Scientific data, SQL dumps, environments and resume backups
 require additional storage.
 
-## Publish after Hugging Face access is available
+## Publish and track progress
 
 Authenticate on the server without putting tokens in source, command arguments
 or chat. Supply the destination account or organization namespace.
 
 ```bash
-hf auth login
-python migration/hf_models.py upload --namespace YOUR_NAMESPACE
+HF_ENDPOINT=https://hf-mirror.com hf auth login
+HF_ENDPOINT=https://hf-mirror.com HF_HUB_DISABLE_PROGRESS_BARS=1 \
+  python migration/publish_models.py --namespace shansoround
 ```
 
 Repositories are named `YOUR_NAMESPACE/discrete-domains-MODEL_ID`. The uploader
@@ -95,6 +97,23 @@ returned commit. Verified revisions are recorded outside Git in
 with your migration backup and use its exact commits for downloads.
 
 An upload that fails before remote verification is not recorded as complete.
+The publisher processes bundles in size order, skips verified receipts, holds
+an exclusive process lock and writes `publisher-status.json` plus individual
+`upload-logs/MODEL_ID.log` files under `/root/data/discreteDomains-final-models`.
+Restart the same command to retry incomplete bundles. A detached process is
+running on the capture host; check its process identity and status rather than
+starting a duplicate. Credential values are never stored in these receipts.
+
+Original training model cards are retained byte for byte as
+`original-model-card.md`, with their original paths in the manifest. A generated
+root `README.md` avoids invalid Hub metadata containing local base-model paths.
+Restoration still writes the original card to its original location.
+
+Measured results use the separate private dataset
+<https://huggingface.co/datasets/shansoround/discrete-domains-results>.
+See [RESULTS_PUBLICATION.md](RESULTS_PUBLICATION.md) for archive boundaries and
+verified dataset receipts. Creating its repository does not imply that all
+archives have finished uploading.
 
 ## Restore on the new server
 

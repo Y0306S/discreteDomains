@@ -6,10 +6,32 @@ import sqlite3
 import tempfile
 import unittest
 
-from hf_models import export_bank, restore, safe_child, verify_payload
+from hf_models import export_bank, prepare, restore, safe_child, verify_payload
 
 
 class ModelTransferTests(unittest.TestCase):
+    def test_training_card_preserved_without_invalid_hub_metadata(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root/'README.md'
+            payload = b'---\nbase_model: /root/local/model\n---\nOriginal card\n'
+            source.write_bytes(payload)
+            item = dict(source=str(source), canonical_source=str(source), name='README.md',
+                        bytes=len(payload), mtime_ns=source.stat().st_mtime_ns,
+                        sha256=hashlib.sha256(payload).hexdigest())
+            model = dict(id='fixture', mode='file', files=[item], note='Test',
+                         domain='query', dependencies=[])
+            stage = root/'stage'
+            prepare(model, stage)
+            folder = stage/'fixture'
+            manifest = json.loads((folder/'payload-manifest.json').read_text())
+            verify_payload(folder, manifest)
+            self.assertEqual((folder/'original-model-card.md').read_bytes(), payload)
+            self.assertNotIn('/root/local/model', (folder/'README.md').read_text())
+            target = root/'restore'
+            restore(folder, target, apply=True)
+            self.assertEqual((target/str(source).lstrip('/')).read_bytes(), payload)
+
     def test_rgpe_round_trip_and_corruption(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

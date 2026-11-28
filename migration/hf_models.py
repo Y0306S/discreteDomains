@@ -80,18 +80,24 @@ def prepare(model, stage, export_rgpe=False):
             stat = source.stat()
             if (stat.st_size, stat.st_mtime_ns) != (item['bytes'], item['mtime_ns']):
                 raise RuntimeError(f'Source changed since catalog hashing: {source}')
-            target = safe_child(folder, item['name'])
+            # Original training cards may contain local base_model paths that
+            # the Hub rejects as repository metadata. Preserve their exact
+            # bytes under a payload name and generate a valid root card.
+            name = 'original-model-card.md' if item['name'] == 'README.md' else item['name']
+            target = safe_child(folder, name)
             target.parent.mkdir(parents=True, exist_ok=True)
             if target.exists() or target.is_symlink():
                 if not target.is_symlink() or target.resolve() != source.resolve():
                     raise FileExistsError(target)
             else:
                 target.symlink_to(source)
-            files.append(item)
+            files.append(dict(item, name=name))
     manifest = dict(schema_version=1, model=model, files=files)
     write_json(folder/'payload-manifest.json', manifest)
-    # Preserve an upstream README rather than overwrite an immutable source link.
     card = folder/'README.md'
+    if card.is_symlink():
+        # Upgrade previously prepared bundles without changing source files.
+        card.unlink()
     if not card.exists():
         card.write_text(f"---\ntags:\n- discreteDomains\n- reproducibility\n---\n\n# {model['id']}\n\n"
                         f"{model['note']}\n\nExact selected final artifacts for the {model['domain']} domain. "
@@ -111,7 +117,7 @@ def verify_payload(folder, manifest):
             raise RuntimeError(f"Payload verification failed: {f['name']}")
 
 
-def verify_remote(api, repo_id, revision, manifest):
+def verify_remote(api, repo_id, revision, manifest, folder=None):
     entries = {x.rfilename: x for x in api.model_info(repo_id, revision=revision, files_metadata=True).siblings}
     for f in manifest['files']:
         remote = entries.get(f['name'])
@@ -122,10 +128,18 @@ def verify_remote(api, repo_id, revision, manifest):
                 raise RuntimeError(f"Remote LFS digest mismatch: {f['name']}")
         else:
             # Small Git objects use SHA1(blob header + contents), not file SHA256.
-            from huggingface_hub import hf_hub_download
-            p = Path(hf_hub_download(repo_id, f['name'], revision=revision))
-            if digest(p) != f['sha256']:
-                raise RuntimeError(f"Remote small-file digest mismatch: {f['name']}")
+            if folder is not None and remote.blob_id:
+                h = hashlib.sha1(f"blob {f['bytes']}\0".encode())
+                with safe_child(folder, f['name']).open('rb') as stream:
+                    while block := stream.read(8 * 1024 * 1024):
+                        h.update(block)
+                if h.hexdigest() != remote.blob_id:
+                    raise RuntimeError(f"Remote Git blob mismatch: {f['name']}")
+            else:
+                from huggingface_hub import hf_hub_download
+                p = Path(hf_hub_download(repo_id, f['name'], revision=revision))
+                if digest(p) != f['sha256']:
+                    raise RuntimeError(f"Remote small-file digest mismatch: {f['name']}")
     from huggingface_hub import hf_hub_download
     remote_manifest = Path(hf_hub_download(repo_id, 'payload-manifest.json', revision=revision))
     if json.loads(remote_manifest.read_text()) != manifest:
@@ -153,11 +167,17 @@ def upload(folder, namespace, receipts):
         if not existing.private:
             raise RuntimeError(f'Refusing to upload into existing public repository {repo_id}; choose a private destination.')
     allowed = [f['name'] for f in manifest['files']] + ['README.md', 'payload-manifest.json']
-    result = api.upload_folder(repo_id=repo_id, folder_path=str(folder),
-                               allow_patterns=allowed, ignore_patterns=['**/*.partial', '.cache/**'],
-                               commit_message='Preserve exact final discrete-domain experiment models')
-    revision = result.oid
-    verify_remote(api, repo_id, revision, manifest)
+    if sum(f['bytes'] for f in manifest['files']) >= 5 * 1024**3:
+        api.upload_large_folder(repo_id=repo_id, repo_type='model', folder_path=str(folder),
+            allow_patterns=allowed, ignore_patterns=['**/*.partial', '.cache/**'],
+            num_workers=4, print_report_every=60)
+        revision = api.model_info(repo_id).sha
+    else:
+        result = api.upload_folder(repo_id=repo_id, folder_path=str(folder),
+                                   allow_patterns=allowed, ignore_patterns=['**/*.partial', '.cache/**'],
+                                   commit_message='Preserve exact final discrete-domain experiment models')
+        revision = result.oid
+    verify_remote(api, repo_id, revision, manifest, folder)
     receipt = dict(id=manifest['model']['id'], repo_id=repo_id, revision=revision,
                    private=True, verified=True, bytes=sum(f['bytes'] for f in manifest['files']))
     receipts.parent.mkdir(parents=True, exist_ok=True)

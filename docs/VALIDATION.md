@@ -14,12 +14,23 @@
   measurements; resource samples and verification evidence are preserved in
   the campaign's `scale_20261128` directory.
 - All 29 final-model bundles are prepared, totaling 420,374,215,279 bytes.
-  Hugging Face credentials are present on the source host, but direct HTTPS
-  access to `huggingface.co` failed from all four campaign servers. No Hugging
-  Face upload or authenticated identity verification is claimed by this check.
+  Direct HTTPS to `huggingface.co` failed from all four campaign servers.
+  After the user authorized HF Mirror, authentication as `shansoround`, private
+  repository creation and verified model uploads succeeded through that endpoint.
+  Publication is in progress; completed model revisions are recorded in
+  `/root/data/discreteDomains-final-models/hf-publication.json`.
 
-The uploader checks authentication before hashing the large payloads. A working
-outbound route and the destination username/organization are needed to publish.
+The uploader checks authentication before hashing large payloads. The persistent
+publisher writes live progress and per-bundle logs; the dataset's completion
+receipt is separate. See [MODELS.md](MODELS.md) and
+[RESULTS_PUBLICATION.md](RESULTS_PUBLICATION.md).
+
+Six CPU migration tests passed after the publication update: the original model
+round-trip/conflict checks, preservation of original model cards with valid Hub
+metadata, live WAL backup/discovery, and result archive extraction excluding
+intermediate checkpoints. The full GitHub source scan completed with zero
+credential findings. Published GitHub commit `bb77e375dd8883b2c26b6acf5f90d2bf043c0eee`
+was verified against the reviewed local tree through the GitHub API.
 
 ## Refresh on 28 November 2026
 
@@ -41,8 +52,8 @@ outbound route and the destination username/organization are needed to publish.
 - The new migration Python files compiled and the publication shell helper
   passed syntax validation. No production experiment files were modified.
 
-Hugging Face publication requires the user's namespace/authentication and has
-not been performed. RGPE export progress is recorded on shared storage; only a
+At that earlier capture, Hugging Face publication had not been performed.
+RGPE export progress is recorded on shared storage; only a
 completed bundle has `payload-manifest.json`. A full upload checks every expected
 catalog bundle before starting and writes receipts only after remote verification.
 No clean-server experiment or hardware integration has been validated by these
