@@ -196,7 +196,35 @@ def prepare(stage, scope='query-peptide', reports_only=False):
         'environment binaries and source model banks are excluded. Final models are separate model repositories.\n')
 
 
+def upload_view(stage, prefix):
+    """Expose an isolated prefix to upload_large_folder, which has no prefix option."""
+    if not prefix:
+        return stage
+    if Path(prefix).is_absolute() or '..' in Path(prefix).parts:
+        raise ValueError('Use a relative upload prefix')
+    view = stage.parent/'upload-view'
+    target = view/prefix
+    target.mkdir(parents=True, exist_ok=True)
+    if not target.resolve().is_relative_to(view.resolve()):
+        raise ValueError('Upload prefix escapes isolated view')
+    for source in stage.iterdir():
+        if not source.is_file() or not (source.name.endswith(('.tar.gz', '.manifest.json'))
+                or source.name in {'results-index.json', 'README.md'}):
+            continue
+        link = target/source.name
+        if link.is_symlink():
+            if link.resolve() != source.resolve():
+                raise ValueError('Upload view points to unexpected payload')
+        elif link.exists():
+            raise FileExistsError(link)
+        else:
+            link.symlink_to(source.resolve())
+    return view
+
+
 def upload(stage, repo_id, prefix=''):
+    from upload_tuning import configure_multipart
+    configure_multipart()
     from huggingface_hub import HfApi, hf_hub_download
     api = HfApi()
     if prefix:
@@ -215,25 +243,36 @@ def upload(stage, repo_id, prefix=''):
         p = stage/item['archive']
         if p.stat().st_size != item['bytes'] or digest(p) != item['sha256']:
             raise RuntimeError('Archive mismatch: '+str(p))
-    result = api.upload_folder(repo_id=repo_id, repo_type='dataset', folder_path=str(stage),
-        path_in_repo=prefix or None,
-        allow_patterns=['*.tar.gz', '*.manifest.json', 'results-index.json', 'README.md'],
-        commit_message='Preserve measured query and peptide results with capture manifests')
-    remote = api.repo_info(repo_id, repo_type='dataset', revision=result.oid, files_metadata=True)
+    patterns = ['*.tar.gz', '*.manifest.json', 'results-index.json', 'README.md']
+    if sum(item['bytes'] for item in index['roots']) >= 1024**3:
+        workers = int(os.environ.get('DISCRETE_HF_RESULT_WORKERS', '8'))
+        if not 1 <= workers <= 32:
+            raise ValueError('Result upload workers must be between 1 and 32')
+        api.upload_large_folder(repo_id=repo_id, repo_type='dataset',
+            folder_path=str(upload_view(stage, prefix)),
+            allow_patterns=[prefix+'/'+p if prefix else p for p in patterns],
+            ignore_patterns=['**/.cache/**'], num_workers=workers, print_report_every=60)
+        revision = api.repo_info(repo_id, repo_type='dataset').sha
+    else:
+        result = api.upload_folder(repo_id=repo_id, repo_type='dataset', folder_path=str(stage),
+            path_in_repo=prefix or None, allow_patterns=patterns,
+            commit_message='Preserve measured optimization results with capture manifests')
+        revision = result.oid
+    remote = api.repo_info(repo_id, repo_type='dataset', revision=revision, files_metadata=True)
     entries = {f.rfilename: f for f in remote.siblings}
     for item in index['roots']:
         f = entries[(prefix+'/' if prefix else '')+item['archive']]
         if f.size != item['bytes'] or not f.lfs or f.lfs.sha256 != item['sha256']:
             raise RuntimeError('Remote archive mismatch: '+item['archive'])
     downloaded = Path(hf_hub_download(repo_id, (prefix+'/' if prefix else '')+'results-index.json',
-                                    repo_type='dataset', revision=result.oid))
+                                    repo_type='dataset', revision=revision))
     if json.loads(downloaded.read_text()) != index:
         raise RuntimeError('Remote index mismatch')
     write_json(stage.parent/'hf-results-publication.json', dict(repo_id=repo_id,
         prefix=prefix,
-        revision=result.oid, verified=True, private=True, archives=len(index['roots']),
+        revision=revision, verified=True, private=True, archives=len(index['roots']),
         bytes=sum(x['bytes'] for x in index['roots']), verified_at=utc()))
-    print('UPLOADED AND VERIFIED', repo_id, result.oid, flush=True)
+    print('UPLOADED AND VERIFIED', repo_id, revision, flush=True)
 
 
 def main():

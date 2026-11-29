@@ -8,10 +8,42 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from hf_results import capture, upload
+from hf_results import capture, upload, upload_view
 
 
 class ResultArchiveTests(unittest.TestCase):
+    def test_large_prefixed_upload_is_resumable_and_verified(self):
+        from unittest.mock import MagicMock
+        with tempfile.TemporaryDirectory() as directory:
+            stage = Path(directory)/'hf';stage.mkdir()
+            size = 1024**3
+            with (stage/'results.tar.gz').open('wb') as stream:
+                stream.truncate(size)
+            index = dict(capture_completed_at='fixture', roots=[dict(
+                archive='results.tar.gz', bytes=size, sha256='fixture')])
+            (stage/'results-index.json').write_text(json.dumps(index))
+            (stage/'README.md').write_text('fixture')
+            (stage/'checkpoint.pt').write_text('excluded')
+            api = MagicMock()
+            entry = SimpleNamespace(rfilename='ml-taskset/results.tar.gz',
+                size=size, lfs=SimpleNamespace(sha256='fixture'))
+            api.repo_info.return_value = SimpleNamespace(private=True, siblings=[entry], sha='b'*40)
+            with patch('huggingface_hub.HfApi', return_value=api), patch(
+                'huggingface_hub.hf_hub_download', return_value=str(stage/'results-index.json')), patch(
+                'hf_results.digest', return_value='fixture'):
+                upload(stage, 'owner/results', 'ml-taskset')
+            api.upload_folder.assert_not_called()
+            args = api.upload_large_folder.call_args.kwargs
+            self.assertGreater(args['num_workers'], 1)
+            view = Path(args['folder_path'])
+            self.assertTrue((view/'ml-taskset/results.tar.gz').is_symlink())
+            self.assertFalse((view/'ml-taskset/checkpoint.pt').exists())
+            self.assertEqual(json.loads((stage.parent/'hf-results-publication.json').read_text())['revision'], 'b'*40)
+            # Rebuilding the same view preserves existing links for resumption.
+            self.assertEqual(upload_view(stage, 'ml-taskset'), view)
+            with self.assertRaises(ValueError):
+                upload_view(stage, '../escape')
+
     def test_prefixed_dataset_verification_and_no_receipt_on_mismatch(self):
         with tempfile.TemporaryDirectory() as directory:
             stage = Path(directory)/'hf'

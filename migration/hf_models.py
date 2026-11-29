@@ -5,6 +5,7 @@ Preparation uses local symlinks for immutable files and streams SQLite payloads.
 No credentials are accepted as arguments or written to the manifest.
 """
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -111,10 +112,22 @@ def prepare(model, stage, export_rgpe=False):
 
 
 def verify_payload(folder, manifest):
-    for f in manifest['files']:
+    def check(f):
         p = safe_child(folder, f['name'])
         if not p.is_file() or p.stat().st_size != f['bytes'] or digest(p) != f['sha256']:
             raise RuntimeError(f"Payload verification failed: {f['name']}")
+    workers = int(os.environ.get('DISCRETE_HF_VERIFY_WORKERS', '1'))
+    if not 1 <= workers <= 16:
+        raise ValueError('Verification workers must be between 1 and 16')
+    if workers == 1:
+        for f in manifest['files']:
+            check(f)
+    else:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            for number, _ in enumerate(executor.map(check, manifest['files']), 1):
+                if number % 50 == 0 or number == len(manifest['files']):
+                    print(f'VERIFIED PAYLOAD {number}/{len(manifest["files"])} files', flush=True)
 
 
 def verify_remote(api, repo_id, revision, manifest, folder=None):
@@ -147,6 +160,28 @@ def verify_remote(api, repo_id, revision, manifest, folder=None):
 
 
 def upload(folder, namespace, receipts):
+    """Serialize each model across hosts and merge independent receipts safely."""
+    folder, receipts = Path(folder), Path(receipts)
+    manifest = json.loads((folder/'payload-manifest.json').read_text())
+    name = manifest['model']['id']
+    if not re.fullmatch(r'[A-Za-z0-9_-]+', name):
+        raise ValueError('Invalid model identity')
+    locks = receipts.parent/'model-upload-locks'
+    locks.mkdir(parents=True, exist_ok=True)
+    with (locks/(name+'.lock')).open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        previous = json.loads(receipts.read_text()) if receipts.exists() else []
+        if any(r.get('id') == name and r.get('verified') and
+               r.get('repo_id') == f'{namespace}/discrete-domains-{name}'
+               for r in previous):
+            print('ALREADY VERIFIED '+name, flush=True)
+            return
+        return upload_locked(folder, namespace, receipts)
+
+
+def upload_locked(folder, namespace, receipts):
+    from upload_tuning import configure_multipart
+    configure_multipart()
     from huggingface_hub import HfApi
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', namespace):
         raise ValueError('Supply a Hugging Face user or organization namespace')
@@ -167,10 +202,13 @@ def upload(folder, namespace, receipts):
         if not existing.private:
             raise RuntimeError(f'Refusing to upload into existing public repository {repo_id}; choose a private destination.')
     allowed = [f['name'] for f in manifest['files']] + ['README.md', 'payload-manifest.json']
+    workers = int(os.environ.get('DISCRETE_HF_MODEL_WORKERS', '4'))
+    if not 1 <= workers <= 32:
+        raise ValueError('Model upload workers must be between 1 and 32')
     if sum(f['bytes'] for f in manifest['files']) >= 5 * 1024**3:
         api.upload_large_folder(repo_id=repo_id, repo_type='model', folder_path=str(folder),
             allow_patterns=allowed, ignore_patterns=['**/*.partial', '.cache/**'],
-            num_workers=4, print_report_every=60)
+            num_workers=workers, print_report_every=60)
         revision = api.model_info(repo_id).sha
     else:
         result = api.upload_folder(repo_id=repo_id, folder_path=str(folder),
@@ -181,9 +219,11 @@ def upload(folder, namespace, receipts):
     receipt = dict(id=manifest['model']['id'], repo_id=repo_id, revision=revision,
                    private=True, verified=True, bytes=sum(f['bytes'] for f in manifest['files']))
     receipts.parent.mkdir(parents=True, exist_ok=True)
-    previous = json.loads(receipts.read_text()) if receipts.exists() else []
-    previous = [r for r in previous if r['id'] != receipt['id']] + [receipt]
-    write_json(receipts, previous)
+    with receipts.with_suffix('.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        previous = json.loads(receipts.read_text()) if receipts.exists() else []
+        previous = [r for r in previous if r['id'] != receipt['id']] + [receipt]
+        write_json(receipts, previous)
     print(f"UPLOADED AND VERIFIED {repo_id}@{revision}", flush=True)
 
 
