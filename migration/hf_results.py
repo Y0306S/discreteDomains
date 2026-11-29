@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture measured query/peptide results and publish private, verified archives.
+"""Capture measured optimization results and publish private, verified archives.
 
 Archives are per-root observations, not an atomic experiment resume boundary.
 Live SQLite files use the online backup API. Weights and service credentials
@@ -24,9 +24,11 @@ from model_catalog import REPO, digest
 SKIP = {'.git', '.cache', '__pycache__', 'databases', 'scratch', 'envs',
         'venv', '.venv', 'site-packages', 'node_modules', 'wandb',
         'checkpoints', 'saved_models', 'unsloth_compiled_cache', 'services',
-        'deps', 'runtime_deps', 'query_deps'}
+        'deps', 'runtime_deps', 'query_deps', 'runtimes', 'inference_deps',
+        'manual_dl'}
 EXTENSIONS = {'.json', '.jsonl', '.csv', '.tsv', '.txt', '.md', '.log',
-              '.png', '.pdf', '.svg', '.npz', '.npy', '.sqlite', '.sqlite3', '.db'}
+              '.png', '.pdf', '.svg', '.npz', '.npy', '.sqlite', '.sqlite3', '.db',
+              '.parquet', '.arrow', '.out'}
 SECRET = re.compile(r'token|password|credential|secret|private.key|authorized_keys', re.I)
 TOKEN = re.compile(rb'(?:hf_[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{25,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)')
 
@@ -35,12 +37,35 @@ def utc():
     return datetime.datetime.now(datetime.timezone.utc).isoformat()
 
 
-def selected_roots():
+def selected_roots(scope='query-peptide'):
     roots = json.loads((REPO/'migration/inventory/roots.json').read_text())
     roots = [Path(p) for p in roots if '/campaigns/' in p or p.startswith(
         ('/root/reports/', '/root/data/logs/', '/root/data/cys/logs/'))]
     roots += [Path('/root/data/cys/baseline/campaigns/semanticopt_query_400_pilot800_20261123')]
-    return sorted(set(roots))
+    original = set(roots)
+    prefixes = ('query_', 'peptide_', 'semanticopt_query_', 'semanticopt_peptide_',
+                'semanticopt_discrete_', 'semanticopt_eval200_', 'bolt_peptide_',
+                'peptide-') if scope.startswith('query-peptide') else (
+                'ml_', 'ml48_', 'taskset_', 'bolt_ml_', 'bolt_taskset_',
+                'semanticopt_ml_', 'semanticopt_taskset_', 'optformer_ml_',
+                'standardized_convergence_', 'bolt_taskset_vs_ml_', 'task_runtime_',
+                'qwen_base_', 'qwen_response_')
+    selected = set(original) if scope == 'query-peptide' else set()
+    for parent in ['/root/data/cys/baseline/campaigns', '/root/data/cys/baseline/artifacts',
+                   '/root/data/cys/baseline/logs', '/root/data/logs',
+                   '/root/data/cys/logs', '/root/reports']:
+        selected.update(p for p in Path(parent).iterdir()
+                        if p.is_dir() and p.name.startswith(prefixes))
+    if scope == 'ml-taskset':
+        benchmark = Path('/root/data/cys/llmoptimizer_benchmark')
+        selected.update(p for p in (benchmark/'benchmark_data').iterdir()
+                        if p.is_dir() and not p.name.startswith('bolt_peptide_'))
+        selected.update(benchmark/p for p in ['history_data', 'reports', 'analysis'])
+        selected.add(Path('/root/data/cys/taskset_runs'))
+    elif scope == 'query-peptide-supplement':
+        selected -= original
+    # Nested roots are covered once, using their outer archive's original path.
+    return sorted(p for p in selected if not any(q != p and q in p.parents for q in selected))
 
 
 def add_bytes(archive, name, data):
@@ -81,7 +106,11 @@ def capture(root, target):
                 if source.is_symlink() or SECRET.search(name):
                     manifest['excluded'].append(dict(path=relative, reason='symlink or credential filename'))
                     continue
-                if source.suffix not in EXTENSIONS and not name.endswith('.tar.gz'):
+                # Older experiment wrappers serialize observations as pickle.
+                # Copy recognized result records as bytes; never deserialize.
+                serialized_results = source.suffix in {'.pkl', '.pickle'} and any(
+                    word in name.lower() for word in ['history', 'observation', 'result', 'trajectory', 'record'])
+                if source.suffix not in EXTENSIONS and not name.endswith('.tar.gz') and not serialized_results:
                     continue
                 if name.endswith('.tar.gz'):
                     # These historical per-task archives contain intermediate
@@ -137,13 +166,15 @@ def capture(root, target):
                 started_at=manifest['started_at'], completed_at=manifest['completed_at'])
 
 
-def prepare(stage):
+def prepare(stage, scope='query-peptide', reports_only=False):
     stage.mkdir(parents=True, exist_ok=True)
     index_path = stage/'results-index.json'
     index = json.loads(index_path.read_text()) if index_path.exists() else dict(
         schema_version=1, capture_started_at=utc(), roots=[])
     known = {x['source']: x for x in index['roots']}
-    for root in selected_roots():
+    for root in selected_roots(scope):
+        if reports_only and not str(root).startswith('/root/reports/'):
+            continue
         if str(root) in known:
             continue
         label = root.name+'-'+hashlib.sha256(str(root).encode()).hexdigest()[:8]
@@ -152,9 +183,11 @@ def prepare(stage):
         index['roots'].append(record)
         write_json(index_path, index)
     index['capture_completed_at'] = utc()
+    index['scope'] = scope
+    index['reports_only'] = reports_only
     write_json(index_path, index)
     (stage/'README.md').write_text('---\ntags:\n- discreteDomains\n- optimization\n---\n\n'
-        '# Query and peptide measured results\n\n'
+        '# Measured optimization results\n\n'
         'Code: https://github.com/Y0306S/discreteDomains .\n\n'
         'Per-campaign histories, trajectories, reports and individually consistent SQLite backups. '
         'Active runs are partial snapshots. Capture times, original paths, file hashes and exclusions '
@@ -163,9 +196,14 @@ def prepare(stage):
         'environment binaries and source model banks are excluded. Final models are separate model repositories.\n')
 
 
-def upload(stage, repo_id):
+def upload(stage, repo_id, prefix=''):
     from huggingface_hub import HfApi, hf_hub_download
     api = HfApi()
+    if prefix:
+        prefix_path = Path(prefix)
+        if prefix_path.is_absolute() or '..' in prefix_path.parts:
+            raise ValueError('Use a relative dataset folder without parent traversal')
+        prefix = str(prefix_path).rstrip('/')
     api.whoami()
     api.create_repo(repo_id, repo_type='dataset', private=True, exist_ok=True)
     if not api.repo_info(repo_id, repo_type='dataset').private:
@@ -178,18 +216,21 @@ def upload(stage, repo_id):
         if p.stat().st_size != item['bytes'] or digest(p) != item['sha256']:
             raise RuntimeError('Archive mismatch: '+str(p))
     result = api.upload_folder(repo_id=repo_id, repo_type='dataset', folder_path=str(stage),
+        path_in_repo=prefix or None,
         allow_patterns=['*.tar.gz', '*.manifest.json', 'results-index.json', 'README.md'],
         commit_message='Preserve measured query and peptide results with capture manifests')
     remote = api.repo_info(repo_id, repo_type='dataset', revision=result.oid, files_metadata=True)
     entries = {f.rfilename: f for f in remote.siblings}
     for item in index['roots']:
-        f = entries[item['archive']]
+        f = entries[(prefix+'/' if prefix else '')+item['archive']]
         if f.size != item['bytes'] or not f.lfs or f.lfs.sha256 != item['sha256']:
             raise RuntimeError('Remote archive mismatch: '+item['archive'])
-    downloaded = Path(hf_hub_download(repo_id, 'results-index.json', repo_type='dataset', revision=result.oid))
+    downloaded = Path(hf_hub_download(repo_id, (prefix+'/' if prefix else '')+'results-index.json',
+                                    repo_type='dataset', revision=result.oid))
     if json.loads(downloaded.read_text()) != index:
         raise RuntimeError('Remote index mismatch')
     write_json(stage.parent/'hf-results-publication.json', dict(repo_id=repo_id,
+        prefix=prefix,
         revision=result.oid, verified=True, private=True, archives=len(index['roots']),
         bytes=sum(x['bytes'] for x in index['roots']), verified_at=utc()))
     print('UPLOADED AND VERIFIED', repo_id, result.oid, flush=True)
@@ -200,11 +241,15 @@ def main():
     p.add_argument('action', choices=['prepare', 'upload'])
     p.add_argument('--stage', type=Path, default=Path('/root/data/discreteDomains-results/hf'))
     p.add_argument('--repo-id', default='shansoround/discrete-domains-results')
+    p.add_argument('--scope', choices=['query-peptide', 'ml-taskset', 'query-peptide-supplement'],
+                   default='query-peptide')
+    p.add_argument('--reports-only', action='store_true')
+    p.add_argument('--prefix', default='')
     a = p.parse_args()
     if a.action == 'prepare':
-        prepare(a.stage)
+        prepare(a.stage, a.scope, a.reports_only)
     else:
-        upload(a.stage, a.repo_id)
+        upload(a.stage, a.repo_id, a.prefix)
 
 
 if __name__ == '__main__':

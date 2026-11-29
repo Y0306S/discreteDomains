@@ -1,4 +1,4 @@
-# Query and peptide results on Hugging Face
+# ML, Taskset, query and peptide results on Hugging Face
 
 Destination: private dataset
 <https://huggingface.co/datasets/shansoround/discrete-domains-results>.
@@ -54,3 +54,42 @@ use the official endpoint if the destination server can access it.
 Model weights use separate repositories and revision receipts described in
 [MODELS.md](MODELS.md). GitHub contains the code, prompts, recipes, deployment
 tools and small comparison tables.
+
+## Expanded result coverage on 29 November
+
+The original dataset snapshot covered query and peptide. ML and Taskset are
+being added to separate folders of the same private dataset, preserving the
+existing verified revision. `migration/inventory/results-coverage.json` lists
+the discovered source roots; it describes scope, not upload completion.
+
+The expanded scope includes ML baseline campaigns and the ORPO/ORPO+RL/FSBO
+campaign, Taskset baseline and trained/stock-Qwen campaigns, benchmark histories,
+per-task observations, archived result records, training/evaluation histories,
+timing evidence and all discovered domain report folders. Parquet and Arrow
+result tables are included. Downloaded raw image datasets, installed runtimes,
+credentials and intermediate model checkpoints remain outside result archives.
+The final ML report uses 120 tasks and the Taskset stock-Qwen comparison uses
+200 tasks. Their reporting cutoffs do not truncate the underlying saved histories.
+Historical/superseded campaigns keep their original names and are not relabeled
+as current validated results.
+
+```bash
+HF_ENDPOINT=https://hf-mirror.com HF_HUB_DISABLE_XET=1 \
+  HF_HUB_DISABLE_PROGRESS_BARS=1 python migration/publish_results.py \
+  --repo-id shansoround/discrete-domains-results --scope ml-taskset \
+  --prefix ml-taskset --state /root/data/discreteDomains-results-ml-taskset
+```
+
+An initial report-only snapshot uses `--reports-only`, prefix
+`ml-taskset-reports` and state directory
+`/root/data/discreteDomains-results-ml-taskset-reports`. The 73 discovered report
+folders include convergence, per-task curves, average rank, runtime and audit
+tables. Some reports use different historical cohorts/cutoffs; their READMEs
+and manifests preserve those distinctions.
+
+Additional peptide folders omitted by the original query/peptide inventory are
+captured with `--scope query-peptide-supplement`, prefix
+`query-peptide-supplement` and a separate state directory. Existing original
+query/peptide capture continues independently. Each section has its own index,
+capture times, verified revision and receipt. No single receipt proves all four
+domains complete: check each section's publication receipt and source coverage.

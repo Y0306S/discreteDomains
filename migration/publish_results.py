@@ -35,6 +35,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repo-id', required=True)
     parser.add_argument('--state', type=Path, default=Path('/root/data/discreteDomains-results'))
+    parser.add_argument('--scope', choices=['query-peptide', 'ml-taskset', 'query-peptide-supplement'],
+                        default='query-peptide')
+    parser.add_argument('--prefix', default='')
+    parser.add_argument('--reports-only', action='store_true')
     parser.add_argument('--wait-for-capture', type=int,
                         help='Wait for an already running capture via a Linux pidfd before continuing.')
     args = parser.parse_args()
@@ -64,8 +68,12 @@ def main():
     env = dict(os.environ, HF_HUB_DISABLE_PROGRESS_BARS='1')
     for action in ['prepare', 'upload']:
         status(action)
-        result = subprocess.run([sys.executable, '-u', str(REPO/'migration/hf_results.py'),
-            action, '--stage', str(args.state/'hf'), '--repo-id', args.repo_id],
+        command = [sys.executable, '-u', str(REPO/'migration/hf_results.py'),
+            action, '--stage', str(args.state/'hf'), '--repo-id', args.repo_id,
+            '--scope', args.scope, '--prefix', args.prefix]
+        if args.reports_only:
+            command.append('--reports-only')
+        result = subprocess.run(command,
             cwd=REPO, env=env)
         if result.returncode:
             status('failed', action=action, returncode=result.returncode)
