@@ -170,11 +170,14 @@ def next_batch(runner,task,state,vae,number,policy):
 
 
 def install(runner,task,operations):
-    path=Path(operations)/POLICY_NAME
-    if not path.exists():return
-    config=json.loads(path.read_text())
-    task_policy=config.get('tasks',{}).get(task)
-    if task_policy is None:return
+    # Keep prior amendments immutable: their hashes are part of saved checkpoints.
+    for name in ['random_feasible_fallback_20261129.json', POLICY_NAME]:
+        path=Path(operations)/name
+        if not path.exists():continue
+        config=json.loads(path.read_text())
+        task_policy=config.get('tasks',{}).get(task)
+        if task_policy is not None:break
+    else:return
     policy=dict(task_policy,policy_path=str(path),policy_sha256=runner.digest(path),
         max_random_draws=config['max_random_draws'])
     original=runner.next_batch
