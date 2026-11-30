@@ -17,7 +17,7 @@ duplicating one bundle or overwriting another model's verification receipt.
 All cooperating uploaders must share the same receipts path and a filesystem
 that supports cross-host advisory locks. Completed bundles are skipped.
 
-The 29 November deployment uses 12 model file workers and 8 archive workers on
+The historical 29 November deployment used 12 model file workers and 8 archive workers on
 LLMOptimizer2, and starts the 314 GiB peptide RGPE bank independently on
 LLMOptimizer5 with 12 file workers and 4 hash workers, confined to CPU cores
 60–61. Exact payload hashes are still checked before upload. The second server
@@ -38,11 +38,67 @@ Single-part objects still use parallel file workers. The multipart setting accep
 0–8; zero leaves the SDK backend unchanged. This hook targets Hub 0.34.4's private
 LFS interface and must be revalidated before upgrading the isolated runtime.
 
-LLMOptimizer5's existing RGPE uploader remains on the earlier native backend
-trial, retaining its hashing and upload work. Its isolated source copy must be
-updated explicitly before changing that deployment. Xet remains disabled, and
-the endpoint remains `https://hf-mirror.com` on both servers.
+That deployment was superseded by the recovery supervisor below. Xet remains
+disabled, and the endpoint remains `https://hf-mirror.com`.
 
 Higher concurrency is a tunable setting, not a guaranteed speedup. Measure
 combined sustained throughput and retry rates before revising an ETA. Active
 transfer buffers and protocol retries are not remotely verified uploaded bytes.
+
+## Timeout and routing recovery on 30 November
+
+The remaining uploads now run on LLMOptimizer5, independently of the local
+conversation process. The shared source is
+`/root/data/discreteDomains-upload-code/migration`; configuration, process
+identity, status and private logs are in
+`/root/data/discreteDomains-upload-supervisor`.
+
+```bash
+python3 migration/upload_supervisor.py \
+  --config /root/data/discreteDomains-upload-supervisor/config.json
+```
+
+The config contains explicit prepared-model and prepared-result commands,
+their expected repositories, receipt paths and scheduling lanes. It contains
+no tokens. Model, RGPE and result lanes operate independently. Dataset jobs
+share one lane to avoid competing commits to the same dataset. Successful
+dataset receipts must match the exact SHA256 of the current results index;
+an older verified report receipt cannot satisfy a newer capture.
+
+Children are isolated process groups. An exclusive supervisor lock prevents
+duplicates. On recovery it checks host, PID and Linux start ticks before
+stopping its previously recorded upload children. A failed job retries with
+60–900 second backoff. After 20 minutes without completed SDK hashing, payload
+verification, preupload or commit work, it restarts that child from its
+existing cache. Repeated progress lines and growing error logs do not reset
+the watchdog. The supervisor retries until all configured receipts verify or
+it is explicitly stopped. It does not run or stop experiment commands.
+
+All Hub requests now have connect and read timeouts, including LFS PUT and
+multipart completion requests that previously had no timeout. Defaults are
+15 and 120 seconds; configure them with `DISCRETE_HF_CONNECT_TIMEOUT` and
+`DISCRETE_HF_READ_TIMEOUT`. Python requests also uses the connect timeout
+during socket writes; the current large-file deployment uses 60 seconds.
+
+The upload server resolved the accelerated S3 endpoint to an address that
+repeatedly stalled larger writes. Other campaign servers resolved it to a
+different address: the same 898,937-byte report failed on the former route
+and uploaded successfully in about four seconds on the latter. The optional
+`DISCRETE_HF_UPLOAD_IP` setting routes DNS lookups for only
+`hf-hub-lfs-us-east-1.s3-accelerate.amazonaws.com` inside the uploader process.
+It preserves the original signed URL, HTTP Host, TLS hostname and certificate
+verification. It does not change system DNS or benchmark connections. The
+deployed address is an operational setting in the private supervisor config;
+retest its reachability before reusing it elsewhere.
+
+The current deployment uses eight model file workers, six archive workers,
+four multipart workers and four verification workers, confined to cores60–61.
+Monitor job `hf-migration-5m` checks the supervisor every300seconds on the same
+server. Its authoritative state/history are in
+`/root/data/discreteDomains-upload-monitor-5m`; it writes file reports and
+does not send automatic chat messages. Keep one monitor and one supervisor.
+
+The 30 November checks passed19 migration tests, including network timeout
+propagation, bounded independent multipart streams, routing isolation,
+receipt/index matching, progress detection and PID-reuse protection. A live
+uploader or a completed preupload alone is not a verified migration.

@@ -271,7 +271,8 @@ def upload(stage, repo_id, prefix=''):
     write_json(stage.parent/'hf-results-publication.json', dict(repo_id=repo_id,
         prefix=prefix,
         revision=revision, verified=True, private=True, archives=len(index['roots']),
-        bytes=sum(x['bytes'] for x in index['roots']), verified_at=utc()))
+        bytes=sum(x['bytes'] for x in index['roots']),
+        index_sha256=digest(stage/'results-index.json'), verified_at=utc()))
     print('UPLOADED AND VERIFIED', repo_id, revision, flush=True)
 
 

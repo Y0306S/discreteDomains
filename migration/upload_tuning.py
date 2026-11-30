@@ -3,7 +3,45 @@ import os
 from pathlib import Path
 
 
+def configure_upload_route():
+    """Optional process-local DNS route; preserve the signed URL and TLS name."""
+    import ipaddress
+    import socket
+    address = os.environ.get('DISCRETE_HF_UPLOAD_IP')
+    if not address:
+        return
+    ipaddress.ip_address(address)
+    host = 'hf-hub-lfs-us-east-1.s3-accelerate.amazonaws.com'
+    original = getattr(socket.getaddrinfo, '_discrete_original', socket.getaddrinfo)
+
+    def routed(name, *args, **kwargs):
+        return original(address if name == host else name, *args, **kwargs)
+
+    routed._discrete_original = original
+    socket.getaddrinfo = routed
+
+
+def configure_network():
+    """Bound every Hub request, including LFS PUT and completion requests."""
+    import requests
+    from huggingface_hub import configure_http_backend
+    configure_upload_route()
+    connect = float(os.environ.get('DISCRETE_HF_CONNECT_TIMEOUT', '15'))
+    read = float(os.environ.get('DISCRETE_HF_READ_TIMEOUT', '120'))
+    if connect <= 0 or read <= 0:
+        raise ValueError('Network timeouts must be positive')
+
+    class BoundedSession(requests.Session):
+        def request(self, method, url, **kwargs):
+            if kwargs.get('timeout') is None:
+                kwargs['timeout'] = (connect, read)
+            return super().request(method, url, **kwargs)
+
+    configure_http_backend(backend_factory=BoundedSession)
+
+
 def configure_multipart():
+    configure_network()
     workers = int(os.environ.get('DISCRETE_HF_MULTIPART_WORKERS', '4'))
     if not 0 <= workers <= 8:
         raise ValueError('Multipart upload workers must be between 0 and 8')
