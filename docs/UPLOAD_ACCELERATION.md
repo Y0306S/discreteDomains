@@ -98,7 +98,17 @@ server. Its authoritative state/history are in
 `/root/data/discreteDomains-upload-monitor-5m`; it writes file reports and
 does not send automatic chat messages. Keep one monitor and one supervisor.
 
-The 30 November checks passed19 migration tests, including network timeout
+The 30 November checks passed20 migration tests, including network timeout
 propagation, bounded independent multipart streams, routing isolation,
 receipt/index matching, progress detection and PID-reuse protection. A live
 uploader or a completed preupload alone is not a verified migration.
+
+`migration/audit_publication.py` waits for the supervisor to finish and then
+rechecks all29 model manifests and remote payload hashes, plus every requested
+dataset index and archive, at their immutable publication revisions. Its
+configuration is `completion-audit-config.json` in the supervisor directory.
+Only a successful full audit writes `ALL_UPLOADS_VERIFIED.json`. Network errors
+retry every300seconds with exception types in the status file; private signed
+URLs are not copied into status. The audit is an independent detached process
+with an exclusive lock. Check its process identity and
+`completion-audit-status.json` before claiming the entire migration complete.
