@@ -3,6 +3,51 @@ import os
 from pathlib import Path
 
 
+def mirror_gate(path, interval=1.0, cooldown=0):
+    """Share API pacing and server cooldown across uploader processes."""
+    import fcntl
+    import json
+    import time
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    while True:
+        with path.open('a+') as stream:
+            fcntl.flock(stream, fcntl.LOCK_EX)
+            stream.seek(0)
+            try:
+                state = json.load(stream)
+            except ValueError:
+                state = {}
+            now = time.time()
+            if cooldown:
+                state['blocked_until'] = max(state.get('blocked_until', 0), now+cooldown)
+                delay = 0
+            else:
+                delay = max(state.get('next', 0), state.get('blocked_until', 0))-now
+                if delay <= 0:
+                    state['next'] = now+interval
+            if cooldown or delay <= 0:
+                stream.seek(0); stream.truncate(); json.dump(state, stream)
+                return
+        time.sleep(min(60, delay))
+
+
+def verify_json_object(remote, path):
+    """Verify exact local JSON bytes using pinned Hub Git or LFS metadata."""
+    import hashlib
+    path = Path(path)
+    data = path.read_bytes()
+    if remote.size != len(data):
+        raise RuntimeError('Remote JSON size mismatch')
+    if remote.lfs:
+        matches = remote.lfs.sha256 == hashlib.sha256(data).hexdigest()
+    else:
+        matches = remote.blob_id == hashlib.sha1(
+            f'blob {len(data)}\0'.encode()+data).hexdigest()
+    if not matches:
+        raise RuntimeError('Remote JSON object digest mismatch')
+
+
 def configure_upload_route():
     """Optional process-local DNS route; preserve the signed URL and TLS name."""
     import ipaddress
@@ -33,9 +78,29 @@ def configure_network():
 
     class BoundedSession(requests.Session):
         def request(self, method, url, **kwargs):
+            import time
+            from urllib.parse import urlsplit
             if kwargs.get('timeout') is None:
                 kwargs['timeout'] = (connect, read)
-            return super().request(method, url, **kwargs)
+            mirror = urlsplit(url).hostname == 'hf-mirror.com'
+            gate = os.environ.get('DISCRETE_HF_RATE_STATE', str(
+                Path(os.environ.get('HF_HOME', str(Path.home()/'.cache/huggingface')))/'discrete-mirror-rate.json'))
+            if mirror and gate:
+                mirror_gate(gate)
+            response = super().request(method, url, **kwargs)
+            # The large-folder SDK otherwise retries rate-limited metadata in
+            # a tight loop. Delay returning a 429 so its normal retry logic
+            # remains in charge of the operation (including mutations).
+            if response.status_code == 429 and mirror:
+                try:
+                    delay = float(response.headers.get('Retry-After', '120'))
+                except ValueError:
+                    delay = 120
+                delay = max(30, min(900, delay))
+                if gate:
+                    mirror_gate(gate, cooldown=delay)
+                time.sleep(delay)
+            return response
 
     configure_http_backend(backend_factory=BoundedSession)
 

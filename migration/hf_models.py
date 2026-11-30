@@ -153,10 +153,14 @@ def verify_remote(api, repo_id, revision, manifest, folder=None):
                 p = Path(hf_hub_download(repo_id, f['name'], revision=revision))
                 if digest(p) != f['sha256']:
                     raise RuntimeError(f"Remote small-file digest mismatch: {f['name']}")
-    from huggingface_hub import hf_hub_download
-    remote_manifest = Path(hf_hub_download(repo_id, 'payload-manifest.json', revision=revision))
-    if json.loads(remote_manifest.read_text()) != manifest:
-        raise RuntimeError('Remote provenance manifest differs')
+    if folder is not None:
+        from upload_tuning import verify_json_object
+        verify_json_object(entries['payload-manifest.json'], folder/'payload-manifest.json')
+    else:
+        from huggingface_hub import hf_hub_download
+        remote_manifest = Path(hf_hub_download(repo_id, 'payload-manifest.json', revision=revision))
+        if json.loads(remote_manifest.read_text()) != manifest:
+            raise RuntimeError('Remote provenance manifest differs')
 
 
 def upload(folder, namespace, receipts):

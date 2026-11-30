@@ -27,7 +27,11 @@ class ResultArchiveTests(unittest.TestCase):
             api = MagicMock()
             entry = SimpleNamespace(rfilename='ml-taskset/results.tar.gz',
                 size=size, lfs=SimpleNamespace(sha256='fixture'))
-            api.repo_info.return_value = SimpleNamespace(private=True, siblings=[entry], sha='b'*40)
+            import hashlib
+            raw = (stage/'results-index.json').read_bytes()
+            index_entry = SimpleNamespace(rfilename='ml-taskset/results-index.json',
+                size=len(raw), lfs=None, blob_id=hashlib.sha1(f'blob {len(raw)}\0'.encode()+raw).hexdigest())
+            api.repo_info.return_value = SimpleNamespace(private=True, siblings=[entry,index_entry], sha='b'*40)
             with patch('huggingface_hub.HfApi', return_value=api), patch(
                 'huggingface_hub.hf_hub_download', return_value=str(stage/'results-index.json')), patch(
                 'hf_results.digest', return_value='fixture'):
@@ -59,13 +63,16 @@ class ResultArchiveTests(unittest.TestCase):
             api = MagicMock()
             entry = SimpleNamespace(rfilename='ml-taskset/results.tar.gz',
                 size=len(payload), lfs=SimpleNamespace(sha256=sha))
-            api.repo_info.return_value = SimpleNamespace(private=True, siblings=[entry])
+            raw = (stage/'results-index.json').read_bytes()
+            index_entry = SimpleNamespace(rfilename='ml-taskset/results-index.json',
+                size=len(raw), lfs=None, blob_id=hashlib.sha1(f'blob {len(raw)}\0'.encode()+raw).hexdigest())
+            api.repo_info.return_value = SimpleNamespace(private=True, siblings=[entry,index_entry])
             api.upload_folder.return_value = SimpleNamespace(oid='a'*40)
             with patch('huggingface_hub.HfApi', return_value=api), patch(
                 'huggingface_hub.hf_hub_download', return_value=str(stage/'results-index.json')) as download:
                 upload(stage, 'owner/results', 'ml-taskset')
                 self.assertEqual(api.upload_folder.call_args.kwargs['path_in_repo'], 'ml-taskset')
-                self.assertEqual(download.call_args.args[1], 'ml-taskset/results-index.json')
+                download.assert_not_called()
                 receipt = stage.parent/'hf-results-publication.json'
                 self.assertTrue(json.loads(receipt.read_text())['verified'])
                 receipt.unlink()

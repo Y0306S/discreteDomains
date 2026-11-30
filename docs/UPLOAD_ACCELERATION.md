@@ -98,7 +98,7 @@ server. Its authoritative state/history are in
 `/root/data/discreteDomains-upload-monitor-5m`; it writes file reports and
 does not send automatic chat messages. Keep one monitor and one supervisor.
 
-The 30 November checks passed20 migration tests, including network timeout
+The 30 November checks passed22 migration tests, including network timeout
 propagation, bounded independent multipart streams, routing isolation,
 receipt/index matching, progress detection and PID-reuse protection. A live
 uploader or a completed preupload alone is not a verified migration.
@@ -112,3 +112,20 @@ retry every300seconds with exception types in the status file; private signed
 URLs are not copied into status. The audit is an independent detached process
 with an exclusive lock. Check its process identity and
 `completion-audit-status.json` before claiming the entire migration complete.
+
+
+The mirror can reject private `/resolve/` downloads even when its repository
+API returns the object metadata. Index and model provenance JSON now verify
+against the pinned revision's exact Git blob SHA1 (including the Git blob
+header), or LFS SHA256 if applicable, plus size. This verifies the exact bytes
+without relying on the mirror's private-file download route. Other large
+payloads continue to require LFS SHA256 and size. `hf_results.py verify
+--revision <commit>` verifies an already committed capture without uploading
+again or creating a commit.
+
+Mirror API calls share a filesystem request gate with one-second spacing.
+A429response records a shared cooldown and delays SDK retries by the bounded
+Retry-After value (30–900seconds,120seconds by default). The gate defaults to
+`discrete-mirror-rate.json` in HF_HOME; set DISCRETE_HF_RATE_STATE to override.
+It never retries a mutation independently of the SDK. This prevents failed
+metadata requests from turning into an unbounded tight retry loop.

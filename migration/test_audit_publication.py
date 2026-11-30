@@ -1,4 +1,5 @@
 import json
+import hashlib
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -24,7 +25,10 @@ class PublicationAuditTests(unittest.TestCase):
             api = MagicMock()
             remote = SimpleNamespace(rfilename='p/results.tar.gz', size=99,
                 lfs=SimpleNamespace(sha256='expected'))
-            info = SimpleNamespace(private=True, siblings=[remote])
+            raw = Path(index_path).read_bytes()
+            index_entry = SimpleNamespace(rfilename='p/results-index.json', size=len(raw),
+                lfs=None, blob_id=hashlib.sha1(f'blob {len(raw)}\0'.encode()+raw).hexdigest())
+            info = SimpleNamespace(private=True, siblings=[remote,index_entry])
             api.repo_info.return_value = info
             with patch('huggingface_hub.HfApi', return_value=api), patch(
                     'huggingface_hub.hf_hub_download', return_value=index_path):
@@ -38,10 +42,9 @@ class PublicationAuditTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     audit(config)
                 info.private = True
-                different = save('different-index.json', dict(roots=[]))
-                with patch('huggingface_hub.hf_hub_download', return_value=different):
-                    with self.assertRaises(RuntimeError):
-                        audit(config)
+                index_entry.blob_id = 'wrong'
+                with self.assertRaises(RuntimeError):
+                    audit(config)
 
 
 if __name__ == '__main__':

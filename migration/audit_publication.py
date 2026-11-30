@@ -11,7 +11,7 @@ from pathlib import Path
 import time
 
 from hf_models import verify_remote, write_json
-from upload_tuning import configure_multipart
+from upload_tuning import configure_multipart, verify_json_object
 
 
 def read(path):
@@ -38,9 +38,7 @@ def audit(config):
             raise RuntimeError('Expected private model publication')
         # For small Git files, use a local payload when available; otherwise
         # verify downloaded bytes. Large LFS payloads always use remote SHA256.
-        folder_exists = all((folder/f['name']).is_file() for f in manifest['files'])
-        verify_remote(api, receipt['repo_id'], receipt['revision'], manifest,
-                      folder if folder_exists else None)
+        verify_remote(api, receipt['repo_id'], receipt['revision'], manifest, folder)
         models.append(dict(receipt, payload_manifest_sha256=hashlib.sha256(
             (folder/'payload-manifest.json').read_bytes()).hexdigest()))
         print('AUDITED MODEL', model['id'], flush=True)
@@ -53,15 +51,12 @@ def audit(config):
         index = read(stage/'results-index.json')
         prefix = job.get('prefix', '')
         lead = prefix+'/' if prefix else ''
-        downloaded = Path(hf_hub_download(job['repo_id'], lead+'results-index.json',
-            repo_type='dataset', revision=receipt['revision']))
-        if read(downloaded) != index:
-            raise RuntimeError('Dataset remote index mismatch')
         info = api.repo_info(job['repo_id'], repo_type='dataset',
             revision=receipt['revision'], files_metadata=True)
         if not info.private:
             raise RuntimeError('Expected private dataset publication')
         entries = {f.rfilename: f for f in info.siblings}
+        verify_json_object(entries[lead+'results-index.json'], stage/'results-index.json')
         for item in index['roots']:
             remote = entries[lead+item['archive']]
             if remote.size != item['bytes'] or not remote.lfs or remote.lfs.sha256 != item['sha256']:

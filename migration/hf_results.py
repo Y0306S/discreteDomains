@@ -258,16 +258,28 @@ def upload(stage, repo_id, prefix=''):
             path_in_repo=prefix or None, allow_patterns=patterns,
             commit_message='Preserve measured optimization results with capture manifests')
         revision = result.oid
+    verify_publication(stage, repo_id, prefix, revision, api)
+
+
+def verify_publication(stage, repo_id, prefix, revision, api=None):
+    """Verify a committed capture without invoking upload or creating commits."""
+    from upload_tuning import configure_multipart
+    configure_multipart()
+    if api is None:
+        from huggingface_hub import HfApi
+        api = HfApi()
+    index = json.loads((stage/'results-index.json').read_text())
     remote = api.repo_info(repo_id, repo_type='dataset', revision=revision, files_metadata=True)
+    if not remote.private:
+        raise RuntimeError('Expected private dataset publication')
     entries = {f.rfilename: f for f in remote.siblings}
     for item in index['roots']:
         f = entries[(prefix+'/' if prefix else '')+item['archive']]
         if f.size != item['bytes'] or not f.lfs or f.lfs.sha256 != item['sha256']:
             raise RuntimeError('Remote archive mismatch: '+item['archive'])
-    downloaded = Path(hf_hub_download(repo_id, (prefix+'/' if prefix else '')+'results-index.json',
-                                    repo_type='dataset', revision=revision))
-    if json.loads(downloaded.read_text()) != index:
-        raise RuntimeError('Remote index mismatch')
+    from upload_tuning import verify_json_object
+    verify_json_object(entries[(prefix+'/' if prefix else '')+'results-index.json'],
+                       stage/'results-index.json')
     write_json(stage.parent/'hf-results-publication.json', dict(repo_id=repo_id,
         prefix=prefix,
         revision=revision, verified=True, private=True, archives=len(index['roots']),
@@ -278,16 +290,21 @@ def upload(stage, repo_id, prefix=''):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action', choices=['prepare', 'upload'])
+    p.add_argument('action', choices=['prepare', 'upload', 'verify'])
     p.add_argument('--stage', type=Path, default=Path('/root/data/discreteDomains-results/hf'))
     p.add_argument('--repo-id', default='shansoround/discrete-domains-results')
     p.add_argument('--scope', choices=['query-peptide', 'ml-taskset', 'query-peptide-supplement'],
                    default='query-peptide')
     p.add_argument('--reports-only', action='store_true')
     p.add_argument('--prefix', default='')
+    p.add_argument('--revision', help='Immutable commit SHA for verification only')
     a = p.parse_args()
     if a.action == 'prepare':
         prepare(a.stage, a.scope, a.reports_only)
+    elif a.action == 'verify':
+        if not a.revision or not re.fullmatch(r'[a-f0-9]{40}', a.revision):
+            p.error('Verification requires an immutable commit --revision')
+        verify_publication(a.stage, a.repo_id, a.prefix, a.revision)
     else:
         upload(a.stage, a.repo_id, a.prefix)
 

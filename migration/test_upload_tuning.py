@@ -8,10 +8,35 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from upload_tuning import configure_multipart, configure_network, configure_upload_route
+from upload_tuning import configure_multipart, configure_network, configure_upload_route, verify_json_object
 
 
 class MultipartTests(unittest.TestCase):
+    def test_mirror_rate_limit_delays_sdk_retry(self):
+        import requests
+        with patch('huggingface_hub.configure_http_backend') as configure:
+            configure_network()
+        session = configure.call_args.kwargs['backend_factory']()
+        response = SimpleNamespace(status_code=429, headers={'Retry-After':'180'})
+        with patch.object(requests.Session, 'request', return_value=response), patch('time.sleep') as sleep, patch('upload_tuning.mirror_gate'):
+            self.assertIs(session.request('GET', 'https://hf-mirror.com/api/models/u/r'), response)
+            sleep.assert_called_once_with(180)
+
+    def test_exact_git_and_lfs_json_object_verification(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/'index.json'; path.write_bytes(b'{"exact":true}')
+            raw = path.read_bytes()
+            remote = SimpleNamespace(size=len(raw), lfs=None,
+                blob_id=hashlib.sha1(f'blob {len(raw)}\0'.encode()+raw).hexdigest())
+            verify_json_object(remote, path)
+            remote.blob_id = 'wrong'
+            with self.assertRaises(RuntimeError):verify_json_object(remote, path)
+            remote.lfs = SimpleNamespace(sha256=hashlib.sha256(raw).hexdigest())
+            verify_json_object(remote, path)
+            path.write_bytes(b'{"exact":True}')
+            with self.assertRaises(RuntimeError):verify_json_object(remote, path)
+
     def test_optional_route_only_changes_storage_dns_lookup(self):
         import socket
         original = socket.getaddrinfo
@@ -36,7 +61,8 @@ class MultipartTests(unittest.TestCase):
         with patch('huggingface_hub.configure_http_backend') as configure:
             configure_network()
         session = configure.call_args.kwargs['backend_factory']()
-        with patch.object(requests.Session, 'request') as request:
+        with patch.object(requests.Session, 'request') as request, patch('upload_tuning.mirror_gate'):
+            request.return_value.status_code = 200
             session.request('PUT', 'https://example.invalid/upload')
             self.assertEqual(request.call_args.kwargs['timeout'], (15, 120))
             session.request('POST', 'https://example.invalid/complete', timeout=None)
