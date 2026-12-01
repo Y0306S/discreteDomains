@@ -23,6 +23,7 @@ plan. **A Git clone alone does not contain those experiment inputs.**
 | File hashes, upstream commits, symlinks | [migration/inventory](migration/inventory) |
 | Restore, package and transfer tools | [migration](migration) |
 | Verification performed here | [docs/VALIDATION.md](docs/VALIDATION.md) |
+| Convergence plots and average ranks for query, peptide, ML and TaskSet | [plots/README.md](plots/README.md) |
 
 The `snapshot/` tree mirrors the original absolute paths. For example,
 `snapshot/root/data/cys/llmoptimizer_benchmark/tools/query_fsbo_model.py`
