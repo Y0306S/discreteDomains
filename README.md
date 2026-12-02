@@ -15,6 +15,7 @@ plan. **A Git clone alone does not contain those experiment inputs.**
 | --- | --- |
 | Server migration steps | [docs/MIGRATION.md](docs/MIGRATION.md) |
 | Experiment versions and commands | [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) |
+| Optional adaptive query FSBO: decoded-plan ranking, uniqueness and radius updates | [docs/QUERY_ADAPTIVE_FSBO.md](docs/QUERY_ADAPTIVE_FSBO.md) |
 | Final models, method mapping and Hugging Face transfer | [docs/MODELS.md](docs/MODELS.md) |
 | Peptide initialization: 100 feasible measured samples per task | [docs/PEPTIDE_INITIALIZATION.md](docs/PEPTIDE_INITIALIZATION.md) |
 | Baseline methods, environments, payloads and acceptance gates | [docs/BASELINES.md](docs/BASELINES.md) |

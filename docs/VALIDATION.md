@@ -1,5 +1,23 @@
 # Migration validation
 
+## Adaptive query FSBO on 2 December 2026
+
+- Forty CPU checks passed across the new adaptive policy/backend/staging tests
+  and the existing FSBO batch, query batch, retrieval representation and SQL
+  resource recovery suites, using the installed `bolt_clean_venv` environment.
+- The new checks cover uniqueness, canonical feature ranking without a second
+  decode, radius bounds, partial outcome blocks, shrink/expand thresholds,
+  cooldown, center changes, interrupted SQL batch recovery, code/settings pins,
+  and fresh paused staging with checkpoint verification.
+- The snapshot verifier passed all 32,784 source hashes, ten required entry
+  points and fourteen environment exports after the opt-in source amendment.
+- No live GPU decoder/model integration or SQL optimization pilot was launched.
+  CPU checks use fake inference/measurements and real native plan fixtures;
+  they do not establish improved convergence or throughput.
+
+See [QUERY_ADAPTIVE_FSBO.md](QUERY_ADAPTIVE_FSBO.md) for policy settings and the
+separate training-query integration/staging procedure.
+
 ## Evening refresh on 28 November 2026
 
 - All 32,730 captured source hashes and ten required entry points passed the

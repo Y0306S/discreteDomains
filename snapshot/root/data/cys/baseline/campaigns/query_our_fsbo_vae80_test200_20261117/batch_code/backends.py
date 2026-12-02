@@ -47,13 +47,21 @@ class FSBO:
   from query_vae_client import QueryVAEBackend
   self.q=q;self.task=task;self.path=recipe['fsbo_recipe'];self.cfg=json.loads(Path(self.path).read_text());self.limit=recipe['optimization']['fsbo_decode_limit']
   _,_,cross=q.canonical_context(self.cfg['native'],task)
+  from adaptive_fsbo_policy import Settings
+  self.adaptive_settings=Settings.from_recipe(recipe);self.crossjoin=cross
   fallbacks=[r for r in pool if not cross(r['plan'])]
   if not fallbacks:raise ValueError('Warm pool lacks a non-crossjoin VAE fallback')
   # Constrained batch decoding can queue behind another task and perform up
   # to 51 samples per latent vector. This is inference time, not the SQL cap.
   self.vae=QueryVAEBackend(self.cfg['vae_pool'],task,min(fallbacks,key=lambda r:r['runtime'])['plan'],timeout=1800)
+  if self.adaptive_settings is not None:
+   health=self.vae.pool.health()
+   if not health or any(h.get('checkpoint_sha256')!=self.cfg['vae_sha256'] for h in health):raise ValueError('Adaptive VAE services do not match FSBO representation')
   self.model=q.ModelClient(Path(self.path),self.cfg);self.encodings={}
  def __call__(self,rows,seed,count=10,excluded=()):
+  if getattr(self,'adaptive_settings',None) is not None:
+   from adaptive_fsbo_backend import propose
+   return propose(self,rows,seed,count,excluded)
   import torch
   q=self.q;cfg=self.cfg;seen={plan_key(r['plan']) for r in rows} | {plan_key(p) for p in excluded}
   observed=[r for r in rows if not r['censored']]

@@ -61,6 +61,9 @@ def smoke():
  assert np.allclose(expected_original,np.asarray(actual_original),atol=1e-6,rtol=1e-5),'Frozen retrieval GP/serving embeddings differ'
  from backends import FSBO
  fsbo=FSBO(cfg,task,rows)
+ if fsbo.adaptive_settings is not None:
+  from adaptive_fsbo_policy import new_region
+  fsbo.adaptive_region=new_region(fsbo.adaptive_settings)
  try:result=fsbo(rows,seed=123,count=10)
  finally:fsbo.close()
  assert result['plans'],'Remote FSBO should produce a valid native proposal'

@@ -1,5 +1,6 @@
 """80 global rounds, ten frozen proposals per round; causal batch feedback."""
-import copy,json,random
+import copy,json,random,hashlib
+from pathlib import Path
 from query_data import build_prompt,plan_key,canonicalize,definition
 from query_protocol import atomic,canonical
 from single_method import Journal,seed_for,observed,best,novel,selector,select_arm as old_select_arm
@@ -62,9 +63,25 @@ def progress(journal,state,number=None,partial=()):
 
 def optimize(journal,task,recipe,policy,pool,generate,evaluate,fsbo,retrieve=None,stop_after=None,paused=lambda:False):
  validate_pool(task,pool,recipe['warm_start']['count'])
+ from adaptive_fsbo_policy import Settings,new_region,feedback,diversify_center
+ adaptive=Settings.from_recipe(recipe)
  state=journal.get('optimization_state',dict(rows=copy.deepcopy(pool),events=[],selector=selector()))
+ if adaptive is not None:
+  identity=adaptive.identity()
+  code_identity={name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in ('adaptive_fsbo_policy.py','adaptive_fsbo_backend.py','backends.py','method.py')}
+  recorded=journal.get('adaptive_policy_identity')
+  expected=dict(settings=identity,code=code_identity)
+  if recorded is not None and recorded!=expected:raise ValueError('Adaptive policy code/settings changed during run')
+  if recorded is None:journal.put('adaptive_policy_identity',expected)
+  if state.get('adaptive_settings') not in (None,identity):raise ValueError('Adaptive settings changed during run')
+  if 'adaptive_region' not in state:
+   if state['events']:raise ValueError('Use a fresh campaign journal for adaptive FSBO')
+   state['adaptive_settings']=identity;state['adaptive_region']=new_region(adaptive)
+  if not hasattr(fsbo,'adaptive_settings') or fsbo.adaptive_settings!=adaptive:raise ValueError('Adaptive backend settings differ')
+ elif 'adaptive_region' in state:raise ValueError('Cannot disable adaptive policy on an existing run')
  while len(state['events'])<policy['rounds']-policy['warm_rounds']:
   if paused():raise SafePause('Paused at durable boundary')
+  if adaptive is not None:fsbo.adaptive_region=copy.deepcopy(state['adaptive_region'])
   number=len(state['events'])+4;bandit=copy.deepcopy(state['selector']);selected,details=select_arm(bandit,state['events'],number)
   batch=journal.once(f'proposal_batch/{number}',dict(task=task,round_number=number,selected_arm=selected),lambda:build_batch(journal,task,recipe,policy,state['rows'],number,selected,generate,fsbo,retrieve))
   if len(batch['items'])!=policy['size']:raise ValueError('Wrong proposal batch length')
@@ -80,8 +97,21 @@ def optimize(journal,task,recipe,policy,pool,generate,evaluate,fsbo,retrieve=Non
    if arm!='random':bandit.update(arm,perf,beat_incumbent=perf>-prior)
    arm_updates[arm]=dict(best_runtime=min(exact) if exact else None,measurements=sum(r['actual_arm']==arm for r in results),credited_to_selector=arm!='random')
   if selected not in arm_updates:bandit.record_attempt(selected)
+  adaptive_after=None
+  if adaptive is not None:
+   diagnostics=batch['fsbo_diagnostics']
+   region=state['adaptive_region']
+   if diagnostics is not None:
+    if diagnostics.get('policy')!='adaptive_query_fsbo_v1':raise ValueError('Adaptive batch is missing region diagnostics')
+    region=diagnostics['region_after']
+   adaptive_after=feedback(region,state['rows'],results,number,adaptive,plan_key)
+   if region.get('change_center') and best(state['rows']+[r['row'] for r in results])>=prior:
+    diversify_center(adaptive_after,state['rows']+[r['row'] for r in results],plan_key)
+   adaptive_after.pop('change_center',None)
   state['rows'].extend(r['row'] for r in results)
   event=dict(round=number,selected_arm=selected,actual_arms=sorted(arm_updates),selection=details,results=results,arm_updates=arm_updates,best_runtime=best(state['rows']),rejected_generations=batch['rejected_generations'],fsbo_diagnostics=batch['fsbo_diagnostics'],retrieval=batch['retrieval'],random_draws=batch['random_draws'])
+  if adaptive is not None:
+   state['adaptive_region']=adaptive_after;event['adaptive_region']=copy.deepcopy(adaptive_after)
   state['selector']=bandit;state['events'].append(event);journal.put('optimization_state',state);progress(journal,state)
   if stop_after is not None and len(state['events'])>=stop_after:break
  return state
