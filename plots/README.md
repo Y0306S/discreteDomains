@@ -26,6 +26,22 @@ ToSFiT's separate 20-task TaskSet comparison is not silently mixed into the
 200-task ten-method figure. The newly running query RGPE campaign is not added
 to these historical completed-result figures by this code publication.
 
+## December online and completed-baseline additions
+
+The [online protocol map](../docs/ONLINE_EXPERIMENTS.md) identifies newer method
+versions and their separate budgets. Captured December report builders are listed
+in `migration/inventory/online-sources.json`. Historical primary figures above
+remain historical; this code update does not fabricate new full-cohort curves.
+Use matched completed task subsets, label cohort boundaries and adaptation data,
+preserve initialization/fresh/proposal axes and recompute ranks on the same tasks.
+Report the measured LLM/random-fallback share beside SemanticOPT curves.
+
+`audit_semanticopt_proposals.py` reads completed SQLite journals without inference
+or SQL execution. Its dated [result](audits/semanticopt_base50_20261229.json)
+separates duplicate/invalid/parse rejection events from evaluated proposal sources
+and their observed outcomes. It is a partial-cohort diagnostic, not a controlled
+source-quality comparison. The exact invocation is in the online protocol map.
+
 ## Reproduce on another machine
 
 1. Follow [the migration guide](../docs/MIGRATION.md) to restore the original

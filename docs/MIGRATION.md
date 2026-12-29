@@ -10,6 +10,21 @@ For a method-by-method source, environment and scientific-input inventory,
 see [BASELINES.md](BASELINES.md). The baseline directory on the original host
 is `/root/data/cys/baseline` (singular).
 
+## December online additions
+
+Restore the [online protocol sources](ONLINE_EXPERIMENTS.md) and inspect
+`migration/inventory/online-sources.json` for captured and external dependencies.
+Use `online-artifacts.json` for cohort checkpoint identities and saved immutable
+HF publication receipts. Results-stage exports can exclude model tensors: restore
+every checkpoint used to generate a cohort, not only the last trained model.
+Shared helper revisions, raw-base versus continued training, task ordering,
+initialization pools, SQL/oracle receipts and model snapshots must match the
+chosen experiment. Historical source hashes can require its earlier Git revision.
+
+Provision fresh credentials and hardware allocations. Old service endpoints,
+PIDs, DB leases and status snapshots do not establish new-host readiness. Preserve
+unknown in-flight outcomes for review instead of blindly replaying oracle calls.
+
 ## 1. Keep the original layout
 
 Use Linux x86_64 and retain the `/root/data/...` and `/root/eb-public/...`

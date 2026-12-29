@@ -1,0 +1,52 @@
+{
+  "loop_id": "bolt-query-taskset-overnight-20261224",
+  "domains": [
+    "query",
+    "taskset"
+  ],
+  "interval_seconds": 60,
+  "target_tasks_per_domain": 200,
+  "gpu_groups": {
+    "query": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "taskset": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "full_finetune": true,
+  "epochs": 5,
+  "model_initialization": "/root/eb-public/huggingface-models/Qwen/Qwen3.5-9B",
+  "generation_instances_per_gpu": 4,
+  "automatic_cpu_evaluation": true,
+  "peptide": "remain_paused",
+  "authorized_at": 1798121955.2018826,
+  "authorization": "User requested resume on the new four GPUs on 2026-12-26; prior cumulative five-epoch recipe and completion barriers retained",
+  "completion_triggers": "Verified durable completion markers, checked every 60 seconds",
+  "generation_policy": {
+    "model_attempt_limit_per_task": 200,
+    "uniqueness_required": true,
+    "random_valid_fill_after_attempt_limit": true,
+    "query": {
+      "shared_starts": 30,
+      "new_starts": 20,
+      "exclude_shared_starts": true
+    },
+    "taskset": {
+      "new_starts": 10,
+      "applies_from_cohort": 3,
+      "whole_default_resolver_fallback": "reject"
+    },
+    "raw_outputs_and_fallback_provenance": "durably journaled before final publication"
+  },
+  "gpu_scheduling": "exclusive train or generation stage shared across both domains",
+  "resumed_at": 1798241830.5011737,
+  "available_gpus": 4,
+  "cpu_quota_cores": 40
+}

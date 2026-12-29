@@ -1,5 +1,42 @@
 # Migration validation
 
+## December online source publication on29December2026
+
+- The source verifier passed34343 file hashes, ten required historical entry
+  points and16 environment exports. The scoped December collector captured1797
+  source/configuration files and recorded external artifacts separately. Python
+  syntax checks passed for every captured Python file. Credential-pattern review
+  found no credentials to publish; local Ollama placeholder keys and prose
+  `authorization` fields are not authentication secrets.
+- Twenty-two CPU tests passed:16 cumulative controller tests, query and TaskSet
+  durable-generation/fallback tests, three SemanticOPT measurement/batch recovery
+  tests, and one new read-only proposal-audit test. These cover cohort barriers,
+  base-model training identity, label censoring, GPU-stage serialization,
+  independent upload failures, novelty/cap handling, journal replay and preserving
+  unknown oracle outcomes. They make no production inference or oracle calls.
+- The first TaskSet generation check exposed a stale captured dependency:
+  `mindware.components.optimizers.transfer_hpo.schema`. Capturing the matching
+  original TaskSet code and its CPU environments resolved it. Query and TaskSet
+  generation checks use separate processes to avoid cross-domain import caches.
+- Existing uncommitted migration uploader changes were preserved outside this
+  source-publication commit. Live campaign sources, model weights and workloads
+  were not edited or restarted. No new GPU/SQL end-to-end run or model-tensor
+  upload was performed by these source checks.
+
+After restoring the layout and artifacts, run the cumulative tests from
+`bolt_online_cumulative50_qwen35_20261222/overnight`:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 /root/data/cys/envs/bolt_clean_venv/bin/python -m unittest test_controller test_generation.GenerationTests.test_query_cap200_shared30_exclusion_random_fill_and_journal_resume
+PYTHONDONTWRITEBYTECODE=1 /root/data/cys/baseline/envs/bl_taskset_lolbo/bin/python -m unittest test_generation.GenerationTests.test_taskset_cap200_unique_random_fill_and_journal_resume
+```
+
+Run `python -m unittest discover -s plots -p test_audit_semanticopt_proposals.py`
+from this repository, and `python -m unittest test_recovery` from the new
+SemanticOPT campaign's `operations/` using `bolt_clean_venv`. The completed-subset
+[proposal audit](../plots/audits/semanticopt_base50_20261229.json) documents its
+capture time and journal identities; it is not a full-cohort quality conclusion.
+
 ## Adaptive query FSBO on 2 December 2026
 
 - Forty CPU checks passed across the new adaptive policy/backend/staging tests

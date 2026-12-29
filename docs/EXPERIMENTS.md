@@ -1,5 +1,11 @@
 # Experiment map
 
+The **29 December additions** are documented in [ONLINE_EXPERIMENTS.md](ONLINE_EXPERIMENTS.md):
+continual FSBO, cumulative LLM warm-start + BOLT/LOLBO (including TaskSet), base
+SemanticOPT, resumed top8/five-round-fit/freeze40 peptide RGPE, author-VAE query
+BOLT, peptide warm250 BOLT and Bao-start query RGPE. The November sections below
+are historical versions, not a designation of the current preferred method.
+
 Paths below refer to the restored server layout. Their Git copies are under
 `snapshot/` with the same hierarchy. Original READMEs remain beside each
 campaign. This inventory preserves experiment versions rather than treating
@@ -19,7 +25,7 @@ their different methods/results as interchangeable.
 | ORPO/FSBO held-out run | `/root/data/cys/baseline/campaigns/peptide_our_fsbo_test200_20261114` | Held-out evaluation and service code |
 | Baselines | `.../semanticopt_peptide_test10_5000_20261117`, `.../peptide_bora_test200_20261118`, `.../peptide_rgpe_screen200_test200_20261119` | Separate SemanticOPT, BORA and RGPE campaigns; use each campaign's own recipe and caps |
 
-The current matched peptide cohort is `pep_117`, `pep_219`, `pep_221`,
+The historical matched peptide cohort is `pep_117`, `pep_219`, `pep_221`,
 `pep_575`, `pep_673`, `pep_921`, `pep_925`, `pep_967`, `pep_980`, `pep_999`.
 It uses seed 1, 100 initialization measurements, batch size 50, 4,000 proposal
 and fresh-evaluation caps, similarity threshold 0.75 and source800 FSBO
@@ -60,7 +66,7 @@ reports do not replace a new-host live VAE/oracle/checkpoint test.
 
 | Version | Original directory | Purpose |
 | --- | --- | --- |
-| Current VAE80 rerun | `/root/data/cys/baseline/campaigns/query_our_fsbo_vae80_test200_20261117` | Fine-tuned VAE, rebuilt FSBO, separate retrieval encoder and durable held-out evaluation |
+| Historical VAE80 rerun | `/root/data/cys/baseline/campaigns/query_our_fsbo_vae80_test200_20261117` | Fine-tuned VAE, rebuilt FSBO, separate retrieval encoder and durable held-out evaluation |
 | Parent frozen encoder | `/root/data/cys/baseline/campaigns/query_our_fsbo_test200_20261116` | Original frozen-representation comparison, shared code and recovery implementation |
 | ORPO/RL training | `/root/data/cys/baseline/campaigns/query_our_orpo_rl800_20261112` | Preference data, ORPO/RL preparation/training and retrieval assets |
 | Warm start | `/root/data/cys/baseline/campaigns/query_warmstart_full800_20261112` | Full SFT warm-start checkpoint |
@@ -75,7 +81,7 @@ measurements per held-out task and performs 77 further batches of ten:
 is 50 seconds. Retrieval continues to use the original encoder and source
 GP coordinate space; the FSBO encoder must not replace it.
 
-Important paths within the current campaign:
+Important paths within that historical campaign:
 
 - `training/config.json`, `train.py`, `pipeline.py`, `gpu_reembed.py`, `promote.py`:
   training selection, durable training sequence and promotion gates.

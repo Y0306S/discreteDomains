@@ -1,0 +1,27 @@
+{
+  "name": "query_rgpe_random_valid_completion_20261201",
+  "authorized_by": "User: for the queries the fallback should be filled up with random valid query plans",
+  "effective_after": "Deployment drain on 2026-12-01; completed results and committed proposals retained",
+  "base_recipe_sha256": "c7f4a1ce0aea3dc466ab95d8c742c7e0026df5fcee61d5fc983957648931e9fa",
+  "base_task_sha256": "918a8983ba7ece93b4f1d789c828f544487c2c45f11988aef878310b9759b006",
+  "trigger": "Existing 200 latent batches exhausted with fewer than required distinct feasible plans",
+  "batch_size": 10,
+  "total_observations": 800,
+  "initialization_rows": 49,
+  "max_random_draws": 10000,
+  "generation": "random connected native join trees and random native join operators",
+  "reject": [
+    "observed_duplicate",
+    "within_batch_duplicate",
+    "noncanonical_plan",
+    "cross_join"
+  ],
+  "fallback_cost": "Every measured fallback plan counts toward the same 751-new/800-total budget",
+  "representation": "same frozen author VAE encodes random plans; subsequent SQL and state update unchanged",
+  "implementation_sha256": {
+    "/root/data/cys/baseline/campaigns/query_rgpe_top80_bootstrap100_bao49_total800_test200_20261130/operations/full_cpu_20261130/rgpe_task_random_fallback.py": "d3ff516a08f3a32b3532fdafd2ebb90352548c06e8a60df2b3abd794bc4f5a91",
+    "/root/data/cys/baseline/campaigns/query_rgpe_top80_bootstrap100_bao49_total800_test200_20261130/operations/full_cpu_20261130/rgpe_random_fallback.py": "ba572e33aa8bea688062c3c2f6a717acf1243d6e35b3e3f7b689f32bbce1df34",
+    "/root/data/cys/baseline/campaigns/query_our_fsbo_vae80_test200_20261117/batch_code/random_plans.py": "4c09ecf02d9f62bd60bdbc1bd6c1c25af0abdaf936b26183ad675683f4405f55"
+  },
+  "at": 1796093628.834413
+}

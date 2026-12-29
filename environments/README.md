@@ -87,3 +87,13 @@ PostgreSQL major version. The Conda package spec alone does not install it.
 Verify `LOAD 'pg_hint_plan'` in the restored query database and record its
 extension version. If the extension was installed outside the packed prefix
 on a remote host, transfer/build it there separately.
+
+## December online CPU environments
+
+The29December additions include `bl_taskset_lolbo` (generation/BO/controller
+helpers) and `taskset_eval` (TaskSet inner oracle training), alongside the existing
+`bolt_clean_venv` and `openbox_qwen_eval` exports. Installed package metadata,
+requirements, direct-install records and any Conda specifications are captured
+without environment binaries. Run `python migration/export_online_environments.py`
+to refresh only these two environments on the source host. Import paths must
+include the matching captured TaskSet code, particularly `transfer_hpo/schema.py`.

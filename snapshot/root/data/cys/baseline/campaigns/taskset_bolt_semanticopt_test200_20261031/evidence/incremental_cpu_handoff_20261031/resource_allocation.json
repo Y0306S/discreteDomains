@@ -1,0 +1,273 @@
+{
+  "updated_at": 1793435202.6621454,
+  "host": "LLMOptimizer2",
+  "gpu_workers": {
+    "0": {
+      "count": 1,
+      "purpose": "BOLT start generation, then SemanticOPT through existing handoff"
+    },
+    "1": {
+      "count": 2,
+      "purpose": "SemanticOPT",
+      "ports": [
+        19111,
+        19112
+      ],
+      "memory_cap_per_process_gib": 32
+    },
+    "2": {
+      "count": 2,
+      "purpose": "SemanticOPT",
+      "ports": [
+        19121,
+        19122
+      ],
+      "memory_cap_per_process_gib": 32
+    },
+    "3": {
+      "count": 1,
+      "purpose": "SemanticOPT",
+      "ports": [
+        19013
+      ]
+    }
+  },
+  "semanticopt_ready_replicas": 5,
+  "semanticopt_health": {
+    "adapter_verifications": [
+      {
+        "all_tensors_exact": true,
+        "key_mapping": {},
+        "path": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter/adapter_model.safetensors",
+        "sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+        "verified_tensors": 256
+      }
+    ],
+    "identities": [
+      {
+        "adapter": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter",
+        "adapter_sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+        "base": "/root/eb-public/huggingface-models/Qwen/Qwen3.5-9B",
+        "base_config_sha256": "d0883072e01861ed0b2d47be3c16c36a8e81c224c7ffaa310c6558fb3f932b05",
+        "tokenizer": {
+          "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+          "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+          "tokenizer_config.json": "83febe739ecefd99f984f546dfdc10149cedf293b9ee0291b99894341188b613"
+        }
+      }
+    ],
+    "queued": 0,
+    "ready": true,
+    "replica_health": [
+      {
+        "adapter_verifications": [
+          {
+            "all_tensors_exact": true,
+            "key_mapping": {},
+            "path": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter/adapter_model.safetensors",
+            "sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "verified_tensors": 256
+          }
+        ],
+        "busy": true,
+        "completed": 327,
+        "error": null,
+        "identities": [
+          {
+            "adapter": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter",
+            "adapter_sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "base": "/root/eb-public/huggingface-models/Qwen/Qwen3.5-9B",
+            "base_config_sha256": "d0883072e01861ed0b2d47be3c16c36a8e81c224c7ffaa310c6558fb3f932b05",
+            "tokenizer": {
+              "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+              "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+              "tokenizer_config.json": "83febe739ecefd99f984f546dfdc10149cedf293b9ee0291b99894341188b613"
+            }
+          }
+        ],
+        "name": "TaskSet.SemanticOpt.gpu3",
+        "ready": true
+      },
+      {
+        "adapter_verifications": [
+          {
+            "all_tensors_exact": true,
+            "key_mapping": {},
+            "path": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter/adapter_model.safetensors",
+            "sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "verified_tensors": 256
+          }
+        ],
+        "busy": true,
+        "completed": 9,
+        "error": null,
+        "identities": [
+          {
+            "adapter": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter",
+            "adapter_sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "base": "/root/eb-public/huggingface-models/Qwen/Qwen3.5-9B",
+            "base_config_sha256": "d0883072e01861ed0b2d47be3c16c36a8e81c224c7ffaa310c6558fb3f932b05",
+            "tokenizer": {
+              "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+              "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+              "tokenizer_config.json": "83febe739ecefd99f984f546dfdc10149cedf293b9ee0291b99894341188b613"
+            }
+          }
+        ],
+        "name": "TaskSet.SemanticOpt.gpu1a",
+        "ready": true
+      },
+      {
+        "adapter_verifications": [
+          {
+            "all_tensors_exact": true,
+            "key_mapping": {},
+            "path": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter/adapter_model.safetensors",
+            "sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "verified_tensors": 256
+          }
+        ],
+        "busy": true,
+        "completed": 10,
+        "error": null,
+        "identities": [
+          {
+            "adapter": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter",
+            "adapter_sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "base": "/root/eb-public/huggingface-models/Qwen/Qwen3.5-9B",
+            "base_config_sha256": "d0883072e01861ed0b2d47be3c16c36a8e81c224c7ffaa310c6558fb3f932b05",
+            "tokenizer": {
+              "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+              "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+              "tokenizer_config.json": "83febe739ecefd99f984f546dfdc10149cedf293b9ee0291b99894341188b613"
+            }
+          }
+        ],
+        "name": "TaskSet.SemanticOpt.gpu1b",
+        "ready": true
+      },
+      {
+        "adapter_verifications": [
+          {
+            "all_tensors_exact": true,
+            "key_mapping": {},
+            "path": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter/adapter_model.safetensors",
+            "sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "verified_tensors": 256
+          }
+        ],
+        "busy": true,
+        "completed": 10,
+        "error": null,
+        "identities": [
+          {
+            "adapter": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter",
+            "adapter_sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "base": "/root/eb-public/huggingface-models/Qwen/Qwen3.5-9B",
+            "base_config_sha256": "d0883072e01861ed0b2d47be3c16c36a8e81c224c7ffaa310c6558fb3f932b05",
+            "tokenizer": {
+              "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+              "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+              "tokenizer_config.json": "83febe739ecefd99f984f546dfdc10149cedf293b9ee0291b99894341188b613"
+            }
+          }
+        ],
+        "name": "TaskSet.SemanticOpt.gpu2a",
+        "ready": true
+      },
+      {
+        "adapter_verifications": [
+          {
+            "all_tensors_exact": true,
+            "key_mapping": {},
+            "path": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter/adapter_model.safetensors",
+            "sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "verified_tensors": 256
+          }
+        ],
+        "busy": false,
+        "completed": 10,
+        "error": null,
+        "identities": [
+          {
+            "adapter": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter",
+            "adapter_sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "base": "/root/eb-public/huggingface-models/Qwen/Qwen3.5-9B",
+            "base_config_sha256": "d0883072e01861ed0b2d47be3c16c36a8e81c224c7ffaa310c6558fb3f932b05",
+            "tokenizer": {
+              "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+              "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+              "tokenizer_config.json": "83febe739ecefd99f984f546dfdc10149cedf293b9ee0291b99894341188b613"
+            }
+          }
+        ],
+        "name": "TaskSet.SemanticOpt.gpu2b",
+        "ready": true
+      }
+    ],
+    "replicas": 5
+  },
+  "cpu_workers_current": 65,
+  "cpu_workers_after_source_pools_finish": 88,
+  "cpu_handoffs": {
+    "LLMOptimizer2": {
+      "host": "LLMOptimizer2",
+      "additional_workers": 5,
+      "existing_workers": 32,
+      "cpus": [
+        57,
+        58,
+        59,
+        60,
+        61
+      ],
+      "total_workers": 37,
+      "trigger": "source host pool finished with no failed task markers",
+      "quota": 40,
+      "reserve": 3,
+      "state": "waiting",
+      "supervisor_pid": 528885,
+      "started": 1793434828.7395413
+    },
+    "LLMOptimizer4": {
+      "host": "LLMOptimizer4",
+      "additional_workers": 18,
+      "existing_workers": 33,
+      "cpus": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "total_workers": 51,
+      "trigger": "source host pool finished with no failed task markers",
+      "quota": 64,
+      "reserve": 2,
+      "state": "waiting",
+      "supervisor_pid": 63325,
+      "started": 1793434827.5688791
+    }
+  },
+  "campaign_identity": "00db010f646bbf9393c60d838e93608422fb4789df9097473658f5272d4dd8c7",
+  "original_protocol_sha256": "d6df9a40de71469cf5a5a52c1d14f367c23a0e45acc68ee3d8bb270c70a3ad47",
+  "operator_sha256": {
+    "scale_semantic.py": "41925164028ee811b1f226bcea28afd0e3fae61bf9db1fb8dc2e1a89e4f2d607",
+    "released_cpu_worker.py": "8d98eee7920f374ff12330eb048d4553f98c628718c434117f9e9d03ae070db2",
+    "released_cpu_handoff.py": "3205b44ca99548cbb68f89e503d450e6ba94ca2905ebfcdf07577cc227b22149"
+  },
+  "live_validation": "/root/data/cys/baseline/campaigns/taskset_bolt_semanticopt_test200_20261031/evidence/gpu_packing_validation.json"
+}

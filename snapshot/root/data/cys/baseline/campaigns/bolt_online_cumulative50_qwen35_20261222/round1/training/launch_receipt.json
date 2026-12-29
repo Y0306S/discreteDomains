@@ -1,0 +1,46 @@
+{
+  "status": "launched",
+  "jobs": [
+    {
+      "domain": "peptide",
+      "gpus": "0,1,2,3",
+      "pid": 35358,
+      "start_ticks": "2278728555",
+      "command": [
+        "/root/data/cys/envs/openbox_qwen_eval/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--standalone",
+        "--nnodes=1",
+        "--nproc_per_node=4",
+        "/root/data/cys/LLMOptimizer/LlamaFactory/src/train.py",
+        "/root/data/cys/baseline/campaigns/bolt_online_cumulative50_qwen35_20261222/round1/training/peptide.yaml"
+      ],
+      "config": "/root/data/cys/baseline/campaigns/bolt_online_cumulative50_qwen35_20261222/round1/training/peptide.yaml",
+      "config_sha256": "431cc95e10aad90451064ae355cebad0ed4d0d47a25d75c3e9dee800e5f658a1",
+      "log": "/root/data/cys/baseline/campaigns/bolt_online_cumulative50_qwen35_20261222/round1/training/peptide.log",
+      "started_at": 1797919570.9965243
+    },
+    {
+      "domain": "query",
+      "gpus": "4,5,6,7",
+      "pid": 35359,
+      "start_ticks": "2278728555",
+      "command": [
+        "/root/data/cys/envs/openbox_qwen_eval/bin/python",
+        "-m",
+        "torch.distributed.run",
+        "--standalone",
+        "--nnodes=1",
+        "--nproc_per_node=4",
+        "/root/data/cys/LLMOptimizer/LlamaFactory/src/train.py",
+        "/root/data/cys/baseline/campaigns/bolt_online_cumulative50_qwen35_20261222/round1/training/query.yaml"
+      ],
+      "config": "/root/data/cys/baseline/campaigns/bolt_online_cumulative50_qwen35_20261222/round1/training/query.yaml",
+      "config_sha256": "ad0fac150cd17e2230c36817516f470ea4616852a7686ce9cfceee531ff72feb",
+      "log": "/root/data/cys/baseline/campaigns/bolt_online_cumulative50_qwen35_20261222/round1/training/query.log",
+      "started_at": 1797919570.9985104
+    }
+  ],
+  "at": 1797919570.9985502
+}

@@ -1,0 +1,19 @@
+--- frozen_ml/lolbo_turbo_port.py
++++ taskset/lolbo_turbo_port.py
+@@ -179,7 +179,7 @@
+ 
+ def generate_batch(state, model, X, Y, batch_size, n_candidates=None,
+                    dtype=torch.float32, device=torch.device("cpu"), unit_cube=True,
+-                   cat_blocks=None):
++                   cat_blocks=None, project_candidates=None):
+     """Thompson-sampling candidate generation inside the trust region.
+ 
+     Upstream also offers acqf="ei"; it falls back to "ts" on any exception and
+@@ -249,5 +249,7 @@
+         block[torch.arange(n_flip, device=device), choice] = 1.0
+         X_cand[flip, start:stop] = block
+ 
++    if project_candidates is not None:
++        X_cand = project_candidates(X_cand, x_center)
+     thompson_sampling = MaxPosteriorSampling(model=model, replacement=False)
+     return thompson_sampling(X_cand, num_samples=batch_size)

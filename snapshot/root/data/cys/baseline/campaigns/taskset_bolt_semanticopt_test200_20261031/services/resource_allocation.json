@@ -1,0 +1,644 @@
+{
+  "updated_at": 1793440594.4695609,
+  "host": "LLMOptimizer2",
+  "gpu_workers": {
+    "0": {
+      "count": 1,
+      "purpose": "BOLT start generation, then SemanticOPT through existing handoff"
+    },
+    "1": {
+      "count": 2,
+      "purpose": "SemanticOPT",
+      "ports": [
+        19111,
+        19112
+      ],
+      "memory_cap_per_process_gib": 32
+    },
+    "2": {
+      "count": 2,
+      "purpose": "SemanticOPT",
+      "ports": [
+        19121,
+        19122
+      ],
+      "memory_cap_per_process_gib": 32
+    },
+    "3": {
+      "count": 1,
+      "purpose": "SemanticOPT",
+      "ports": [
+        19013
+      ]
+    }
+  },
+  "semanticopt_ready_replicas": 5,
+  "semanticopt_health": {
+    "adapter_verifications": [
+      {
+        "all_tensors_exact": true,
+        "key_mapping": {},
+        "path": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter/adapter_model.safetensors",
+        "sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+        "verified_tensors": 256
+      }
+    ],
+    "identities": [
+      {
+        "adapter": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter",
+        "adapter_sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+        "base": "/root/eb-public/huggingface-models/Qwen/Qwen3.5-9B",
+        "base_config_sha256": "d0883072e01861ed0b2d47be3c16c36a8e81c224c7ffaa310c6558fb3f932b05",
+        "tokenizer": {
+          "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+          "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+          "tokenizer_config.json": "83febe739ecefd99f984f546dfdc10149cedf293b9ee0291b99894341188b613"
+        }
+      }
+    ],
+    "queued": 0,
+    "ready": true,
+    "replica_health": [
+      {
+        "adapter_verifications": [
+          {
+            "all_tensors_exact": true,
+            "key_mapping": {},
+            "path": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter/adapter_model.safetensors",
+            "sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "verified_tensors": 256
+          }
+        ],
+        "busy": true,
+        "completed": 327,
+        "error": null,
+        "identities": [
+          {
+            "adapter": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter",
+            "adapter_sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "base": "/root/eb-public/huggingface-models/Qwen/Qwen3.5-9B",
+            "base_config_sha256": "d0883072e01861ed0b2d47be3c16c36a8e81c224c7ffaa310c6558fb3f932b05",
+            "tokenizer": {
+              "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+              "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+              "tokenizer_config.json": "83febe739ecefd99f984f546dfdc10149cedf293b9ee0291b99894341188b613"
+            }
+          }
+        ],
+        "name": "TaskSet.SemanticOpt.gpu3",
+        "ready": true
+      },
+      {
+        "adapter_verifications": [
+          {
+            "all_tensors_exact": true,
+            "key_mapping": {},
+            "path": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter/adapter_model.safetensors",
+            "sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "verified_tensors": 256
+          }
+        ],
+        "busy": true,
+        "completed": 9,
+        "error": null,
+        "identities": [
+          {
+            "adapter": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter",
+            "adapter_sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "base": "/root/eb-public/huggingface-models/Qwen/Qwen3.5-9B",
+            "base_config_sha256": "d0883072e01861ed0b2d47be3c16c36a8e81c224c7ffaa310c6558fb3f932b05",
+            "tokenizer": {
+              "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+              "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+              "tokenizer_config.json": "83febe739ecefd99f984f546dfdc10149cedf293b9ee0291b99894341188b613"
+            }
+          }
+        ],
+        "name": "TaskSet.SemanticOpt.gpu1a",
+        "ready": true
+      },
+      {
+        "adapter_verifications": [
+          {
+            "all_tensors_exact": true,
+            "key_mapping": {},
+            "path": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter/adapter_model.safetensors",
+            "sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "verified_tensors": 256
+          }
+        ],
+        "busy": true,
+        "completed": 10,
+        "error": null,
+        "identities": [
+          {
+            "adapter": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter",
+            "adapter_sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "base": "/root/eb-public/huggingface-models/Qwen/Qwen3.5-9B",
+            "base_config_sha256": "d0883072e01861ed0b2d47be3c16c36a8e81c224c7ffaa310c6558fb3f932b05",
+            "tokenizer": {
+              "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+              "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+              "tokenizer_config.json": "83febe739ecefd99f984f546dfdc10149cedf293b9ee0291b99894341188b613"
+            }
+          }
+        ],
+        "name": "TaskSet.SemanticOpt.gpu1b",
+        "ready": true
+      },
+      {
+        "adapter_verifications": [
+          {
+            "all_tensors_exact": true,
+            "key_mapping": {},
+            "path": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter/adapter_model.safetensors",
+            "sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "verified_tensors": 256
+          }
+        ],
+        "busy": true,
+        "completed": 10,
+        "error": null,
+        "identities": [
+          {
+            "adapter": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter",
+            "adapter_sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "base": "/root/eb-public/huggingface-models/Qwen/Qwen3.5-9B",
+            "base_config_sha256": "d0883072e01861ed0b2d47be3c16c36a8e81c224c7ffaa310c6558fb3f932b05",
+            "tokenizer": {
+              "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+              "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+              "tokenizer_config.json": "83febe739ecefd99f984f546dfdc10149cedf293b9ee0291b99894341188b613"
+            }
+          }
+        ],
+        "name": "TaskSet.SemanticOpt.gpu2a",
+        "ready": true
+      },
+      {
+        "adapter_verifications": [
+          {
+            "all_tensors_exact": true,
+            "key_mapping": {},
+            "path": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter/adapter_model.safetensors",
+            "sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "verified_tensors": 256
+          }
+        ],
+        "busy": false,
+        "completed": 10,
+        "error": null,
+        "identities": [
+          {
+            "adapter": "/root/data/cys/baseline/artifacts/semanticopt_taskset_train838_lora/model/final_adapter",
+            "adapter_sha256": "4253024d5e3cdff6d4f1670b7849059705479515072c32030f111cc4745155aa",
+            "base": "/root/eb-public/huggingface-models/Qwen/Qwen3.5-9B",
+            "base_config_sha256": "d0883072e01861ed0b2d47be3c16c36a8e81c224c7ffaa310c6558fb3f932b05",
+            "tokenizer": {
+              "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+              "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+              "tokenizer_config.json": "83febe739ecefd99f984f546dfdc10149cedf293b9ee0291b99894341188b613"
+            }
+          }
+        ],
+        "name": "TaskSet.SemanticOpt.gpu2b",
+        "ready": true
+      }
+    ],
+    "replicas": 5
+  },
+  "cpu_workers_current": 88,
+  "cpu_workers_after_source_pools_finish": 88,
+  "cpu_handoffs": {
+    "LLMOptimizer2": {
+      "host": "LLMOptimizer2",
+      "additional_workers": 5,
+      "existing_workers": 32,
+      "cpus": [
+        57,
+        58,
+        59,
+        60,
+        61
+      ],
+      "total_workers": 37,
+      "trigger": "each individual source worker finishes successfully",
+      "poll_seconds": 10,
+      "quota": 40,
+      "reserve": 3,
+      "state": "complete",
+      "supervisor_pid": 875953,
+      "started": 1793440513.146312,
+      "workers": [
+        {
+          "index": 32,
+          "extra_index": 0,
+          "cpu": 57,
+          "source_worker": "machine2-01",
+          "source_cpus": [
+            65
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine2-01.json",
+          "pid": 875972,
+          "host": "LLMOptimizer2",
+          "preferred_method": "bolt",
+          "started": 1793440513.456523
+        },
+        {
+          "index": 33,
+          "extra_index": 1,
+          "cpu": 58,
+          "source_worker": "machine2-03",
+          "source_cpus": [
+            67
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine2-03.json",
+          "pid": 875984,
+          "host": "LLMOptimizer2",
+          "preferred_method": "semanticopt",
+          "started": 1793440514.267366
+        },
+        {
+          "index": 34,
+          "extra_index": 2,
+          "cpu": 59,
+          "source_worker": "machine2-05",
+          "source_cpus": [
+            69
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine2-05.json",
+          "pid": 876034,
+          "host": "LLMOptimizer2",
+          "preferred_method": "bolt",
+          "started": 1793440515.095023
+        },
+        {
+          "index": 35,
+          "extra_index": 3,
+          "cpu": 60,
+          "source_worker": "machine2-07",
+          "source_cpus": [
+            71
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine2-07.json",
+          "pid": 876044,
+          "host": "LLMOptimizer2",
+          "preferred_method": "semanticopt",
+          "started": 1793440515.7601867
+        },
+        {
+          "index": 36,
+          "extra_index": 4,
+          "cpu": 61,
+          "source_worker": "machine2-08",
+          "source_cpus": [
+            72
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine2-08.json",
+          "pid": 876054,
+          "host": "LLMOptimizer2",
+          "preferred_method": "bolt",
+          "started": 1793440516.4414148
+        }
+      ],
+      "source_pool_state": "running",
+      "source_finished": 24,
+      "source_total": 35,
+      "checked_at": 1793440516.9694245,
+      "launched_workers": 5,
+      "current_total_workers": 37,
+      "finished": 1793440516.9898214,
+      "actual_cpus": [
+        57,
+        58,
+        59,
+        60,
+        61
+      ]
+    },
+    "LLMOptimizer4": {
+      "host": "LLMOptimizer4",
+      "additional_workers": 18,
+      "existing_workers": 33,
+      "cpus": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ],
+      "total_workers": 51,
+      "trigger": "each individual source worker finishes successfully",
+      "poll_seconds": 10,
+      "quota": 64,
+      "reserve": 2,
+      "state": "complete",
+      "supervisor_pid": 13379,
+      "started": 1793440513.245784,
+      "workers": [
+        {
+          "index": 33,
+          "extra_index": 0,
+          "cpu": 46,
+          "source_worker": "machine4-02",
+          "source_cpus": [
+            46
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine4-02.json",
+          "pid": 13405,
+          "host": "LLMOptimizer4",
+          "preferred_method": "semanticopt",
+          "started": 1793440513.3853679
+        },
+        {
+          "index": 34,
+          "extra_index": 1,
+          "cpu": 48,
+          "source_worker": "machine4-04",
+          "source_cpus": [
+            48
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine4-04.json",
+          "pid": 13427,
+          "host": "LLMOptimizer4",
+          "preferred_method": "bolt",
+          "started": 1793440513.9815612
+        },
+        {
+          "index": 35,
+          "extra_index": 2,
+          "cpu": 50,
+          "source_worker": "machine4-06",
+          "source_cpus": [
+            50
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine4-06.json",
+          "pid": 13428,
+          "host": "LLMOptimizer4",
+          "preferred_method": "semanticopt",
+          "started": 1793440514.574991
+        },
+        {
+          "index": 36,
+          "extra_index": 3,
+          "cpu": 52,
+          "source_worker": "machine4-08",
+          "source_cpus": [
+            52
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine4-08.json",
+          "pid": 13435,
+          "host": "LLMOptimizer4",
+          "preferred_method": "bolt",
+          "started": 1793440515.190406
+        },
+        {
+          "index": 37,
+          "extra_index": 4,
+          "cpu": 53,
+          "source_worker": "machine4-09",
+          "source_cpus": [
+            53
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine4-09.json",
+          "pid": 13437,
+          "host": "LLMOptimizer4",
+          "preferred_method": "semanticopt",
+          "started": 1793440515.7863765
+        },
+        {
+          "index": 38,
+          "extra_index": 5,
+          "cpu": 54,
+          "source_worker": "machine4-10",
+          "source_cpus": [
+            54
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine4-10.json",
+          "pid": 13443,
+          "host": "LLMOptimizer4",
+          "preferred_method": "bolt",
+          "started": 1793440516.4047914
+        },
+        {
+          "index": 39,
+          "extra_index": 6,
+          "cpu": 55,
+          "source_worker": "machine4-11",
+          "source_cpus": [
+            55
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine4-11.json",
+          "pid": 13447,
+          "host": "LLMOptimizer4",
+          "preferred_method": "semanticopt",
+          "started": 1793440516.9878654
+        },
+        {
+          "index": 40,
+          "extra_index": 7,
+          "cpu": 56,
+          "source_worker": "machine4-12",
+          "source_cpus": [
+            56
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine4-12.json",
+          "pid": 13455,
+          "host": "LLMOptimizer4",
+          "preferred_method": "bolt",
+          "started": 1793440517.5771637
+        },
+        {
+          "index": 41,
+          "extra_index": 8,
+          "cpu": 58,
+          "source_worker": "machine4-14",
+          "source_cpus": [
+            58
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine4-14.json",
+          "pid": 13465,
+          "host": "LLMOptimizer4",
+          "preferred_method": "semanticopt",
+          "started": 1793440518.1797698
+        },
+        {
+          "index": 42,
+          "extra_index": 9,
+          "cpu": 59,
+          "source_worker": "machine4-15",
+          "source_cpus": [
+            59
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine4-15.json",
+          "pid": 13536,
+          "host": "LLMOptimizer4",
+          "preferred_method": "bolt",
+          "started": 1793440518.762351
+        },
+        {
+          "index": 43,
+          "extra_index": 10,
+          "cpu": 60,
+          "source_worker": "machine4-16",
+          "source_cpus": [
+            60
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine4-16.json",
+          "pid": 13569,
+          "host": "LLMOptimizer4",
+          "preferred_method": "semanticopt",
+          "started": 1793440519.3573558
+        },
+        {
+          "index": 44,
+          "extra_index": 11,
+          "cpu": 61,
+          "source_worker": "machine4-17",
+          "source_cpus": [
+            61
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine4-17.json",
+          "pid": 13570,
+          "host": "LLMOptimizer4",
+          "preferred_method": "bolt",
+          "started": 1793440519.956644
+        },
+        {
+          "index": 45,
+          "extra_index": 12,
+          "cpu": 62,
+          "source_worker": "machine4-18",
+          "source_cpus": [
+            62
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine4-18.json",
+          "pid": 13572,
+          "host": "LLMOptimizer4",
+          "preferred_method": "semanticopt",
+          "started": 1793440520.6066065
+        },
+        {
+          "index": 46,
+          "extra_index": 13,
+          "cpu": 63,
+          "source_worker": "machine4-19",
+          "source_cpus": [
+            63
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine4-19.json",
+          "pid": 13583,
+          "host": "LLMOptimizer4",
+          "preferred_method": "bolt",
+          "started": 1793440521.1986754
+        },
+        {
+          "index": 47,
+          "extra_index": 14,
+          "cpu": 64,
+          "source_worker": "machine4-20",
+          "source_cpus": [
+            64
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine4-20.json",
+          "pid": 13617,
+          "host": "LLMOptimizer4",
+          "preferred_method": "semanticopt",
+          "started": 1793440521.8152769
+        },
+        {
+          "index": 48,
+          "extra_index": 15,
+          "cpu": 65,
+          "source_worker": "machine4-21",
+          "source_cpus": [
+            65
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine4-21.json",
+          "pid": 13695,
+          "host": "LLMOptimizer4",
+          "preferred_method": "bolt",
+          "started": 1793440522.4139972
+        },
+        {
+          "index": 49,
+          "extra_index": 16,
+          "cpu": 68,
+          "source_worker": "machine4-24",
+          "source_cpus": [
+            68
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine4-24.json",
+          "pid": 13737,
+          "host": "LLMOptimizer4",
+          "preferred_method": "semanticopt",
+          "started": 1793440523.015876
+        },
+        {
+          "index": 50,
+          "extra_index": 17,
+          "cpu": 69,
+          "source_worker": "machine4-25",
+          "source_cpus": [
+            69
+          ],
+          "source_record": "/root/data/cys/baseline/artifacts/taskset_llm_fsbo_test200_20261031/workers/machine4-25.json",
+          "pid": 13782,
+          "host": "LLMOptimizer4",
+          "preferred_method": "bolt",
+          "started": 1793440523.6295815
+        }
+      ],
+      "source_pool_state": "running",
+      "source_finished": 42,
+      "source_total": 52,
+      "checked_at": 1793440524.142267,
+      "launched_workers": 18,
+      "current_total_workers": 51,
+      "finished": 1793440524.1500335,
+      "actual_cpus": [
+        46,
+        48,
+        50,
+        52,
+        53,
+        54,
+        55,
+        56,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        68,
+        69
+      ]
+    }
+  },
+  "campaign_identity": "00db010f646bbf9393c60d838e93608422fb4789df9097473658f5272d4dd8c7",
+  "original_protocol_sha256": "d6df9a40de71469cf5a5a52c1d14f367c23a0e45acc68ee3d8bb270c70a3ad47",
+  "operator_sha256": {
+    "scale_semantic.py": "41925164028ee811b1f226bcea28afd0e3fae61bf9db1fb8dc2e1a89e4f2d607",
+    "released_cpu_worker.py": "633f9462982d73378290521a7e171c1cd96fd0590cb3f21f630f72c8a5773bb7",
+    "released_cpu_handoff.py": "c1821b7fb6b933ab8e90651c6d7eaa617c58bae91a234400cc4a7f3e1d776660"
+  },
+  "live_validation": "/root/data/cys/baseline/campaigns/taskset_bolt_semanticopt_test200_20261031/evidence/gpu_packing_validation.json",
+  "cpu_handoff_policy": "incremental: one replacement per successfully finished source worker; ten-second checks until host cap is issued",
+  "cpu_live_validation": "evidence/incremental_cpu_handoff_20261031/"
+}

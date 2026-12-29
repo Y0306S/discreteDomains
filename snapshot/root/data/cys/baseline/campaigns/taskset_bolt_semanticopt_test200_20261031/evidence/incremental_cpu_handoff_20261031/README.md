@@ -1,0 +1,13 @@
+# Incremental CPU worker takeover
+
+The user clarified that BOLT/SemanticOPT should take capacity as individual ORPO/FSBO workers finish, without waiting for the entire host pool. The operator changed the bounded handoff supervisors accordingly. Each issued coordinator has a distinct successful, terminal source-worker record. Records from an older pool run, invalid affinities and unsuccessful task events are rejected. A source affinity still in use is never assigned to a new coordinator. Host2 retains its separate planned affinity set; host4 can take another finished source worker's CPU when a preferred CPU remains active.
+
+Seven targeted tests passed, including partial pool release, active affinity avoidance, restart idempotency, failure blocking, stale source records, host limits and unique donors. Live dry runs showed five immediately available slots on LLMOptimizer2 and eighteen on LLMOptimizer4. Only the two idle legacy supervisors were replaced. Source training/evaluation jobs and primary coordinators continued running.
+
+All 23 additional coordinators launched and passed checks for process command, exact CPU affinity, distinct finished donor, no active source or primary CPU overlap, startup log, and absence of traceback/pause. Both ORPO/FSBO host pools were still running. Existing CPU/memory admission, thread counts, nice priority, evaluator, optimizer, split, model, budgets and task identities were preserved. After issuing their full host allocation, the bounded supervisors exited successfully. A repeated plan produced no duplicate launches.
+
+Current BOLT/SemanticOPT coordinator totals: **37 on LLMOptimizer2 + 51 on LLMOptimizer4 = 88**. Coordinators may wait for admission or GPU inference; evaluation concurrency remains adaptive.
+
+The post-launch ten-second CPU samples were 37.88/40 CPU-equivalents on host2 and 63.84/64 on host4. Memory use was 160.0/400 GiB and 90.1/256 GiB, with no OOM events. Some CPU quota throttling occurred while host4 approached its quota. Both admission pools sample total host usage and reduce subsequent admissions when the reserve target is exceeded. All five inference replicas remained healthy, with six queued requests at that check.
+
+Evidence: `tests.log`, `plan.*.json`, `live.*.json`, `plan_after.*.json`, `resources.*.json`, `inference_health.json`. Original resource scripts, resource metadata and supervisor records are backed up in this directory. Current per-worker launch/donor records live in `../../services/released_cpu.HOST.INDEX.json`. The original campaign signature remains `00db010f646bbf9393c60d838e93608422fb4789df9097473658f5272d4dd8c7`.

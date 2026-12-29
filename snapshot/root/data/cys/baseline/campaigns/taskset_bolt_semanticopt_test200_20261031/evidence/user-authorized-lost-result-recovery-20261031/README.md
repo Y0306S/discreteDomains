@@ -1,0 +1,21 @@
+# Explicit recovery of lost TaskSet measurements
+
+Final recovery validation: **11/11 replacement measurements committed successfully**, zero paused recovery trajectories, and all original committed prefixes preserved. Both the bounded checker and temporary BOLT worker exited successfully. The real CSV export contains all eleven replacement flags. At the 2026-10-31 16:42:53 China-time progress snapshot, BOLT had 3,792/20,000 committed evaluations, SemanticOPT 466/20,000, and fresh BOLT starts 1,229/2,000. Neither method had a fully completed 100-attempt task yet. Snapshot/export counts may differ slightly because the campaign remains live.
+
+On 2026-10-31 the user selected: **"Rerun the saved configurations once, with an audit record"** after being told that the original measurements of three BOLT and eight SemanticOPT trajectories were lost, and that the protocol prohibits automatic reruns of unknown outcomes.
+
+This is an explicit operator exception for these eleven saved proposals. It is not a new automatic retry policy. The original measurements remain unknown. Each replacement is a new stochastic draw of the exact saved configuration; no original score is reconstructed or invented. The lost physical execution remains part of the compute history. Each affected trajectory therefore has one additional physical oracle execution relative to its 100 committed-attempt budget, which must be disclosed when reporting the comparison.
+
+The operator backed up each paused SQLite ledger, then atomically saved `operator_recoveries` and released only `paused`, `evaluation_started`, and `evaluation_result`. Committed rows, pending proposal and configuration, optimizer checkpoint and inference state were preserved. The audit records include the original errors and start records, the replacement attempt number, full pending-proposal hash, and committed-prefix hash. The ordinary workers restore the saved pending state and evaluate it using the existing oracle, CPU admission, and 2,400-second deadline.
+
+The three BOLT proposals occur late in the task list. A temporary operator worker uses the original `run_task` and shared admission control to process those proposals without waiting for earlier tasks to finish. It terminates after checking those three tasks. No permanent worker pool is enlarged by this recovery.
+
+`validation_latest.json` records replacement outcomes and verifies the original committed prefixes and saved configurations. `validation_history.jsonl` records bounded recovery checks. The per-task JSON files and SQLite backups preserve the pre-recovery evidence. A committed replacement does not imply its entire 100-attempt trajectory is complete.
+
+The result exporter also had an obsolete flat-directory search, which emitted no rows for the current method subdirectories. The exporter now reads both methods and includes `trajectory_has_recovery`, `is_replacement_measurement`, and `recovery_id`. The trajectory flag applies to downstream decisions as well as the replacement measurement. `export_validation.json` verifies both methods, provenance labels, and unchanged measured scores. The source backup is `export_results.before.py`; the fix is registered in the campaign maintenance chain. The original campaign signature and protocol file are unchanged.
+
+## Machine 4 resource check
+
+LLMOptimizer4 resolves to `cs-fa498-8793f-server`. The visible host is a dual-socket AMD EPYC 7413 with 48 physical cores and 96 logical CPUs. Its container has `cpu.max = 6400000 100000`, allowing 64 CPU-equivalents of aggregate CPU time, and a 256 GiB memory limit. The latest saved 10-second sample in `../current_machine4_resources.json` used 62.24 CPU-equivalents and 88.9 GiB, with no OOM events and only 0.02 seconds of aggregate throttling. Earlier samples reached 63.8–63.9 CPU-equivalents with more throttling. The latest sample is close to the adaptive admission target of 62, which leaves two CPU-equivalents of reserve.
+
+At the latest sample, machine 4 had 33 BOLT/SemanticOPT coordinators, 29 remaining ORPO/FSBO evaluators, and 11 peptide RGPE source-fitting workers. Coordinator counts are not a count of cores in continuous use. Existing adaptive admission limits new evaluations at task boundaries. The previously configured additional 18 coordinators remain gated on completion of the host's ORPO/FSBO pool.

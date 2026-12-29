@@ -1,0 +1,39 @@
+--- frozen_ml/lolbo_sampler.py
++++ taskset/lolbo_sampler.py
+@@ -146,6 +146,12 @@
+         self._rs.reseed_rng()
+ 
+     # -- the actual optimiser ---------------------------------------------- #
++    def _make_codec(self, search_space):
++        return _Codec(search_space)
++
++    def _trial_has_params(self, trial, search_space):
++        return all(n in trial.params for n in search_space)
++
+     def sample_relative(self, study, trial, search_space):
+         if not search_space:
+             return {}
+@@ -154,13 +160,13 @@
+             t for t in study.get_trials(deepcopy=False)
+             if t.state == optuna.trial.TrialState.COMPLETE
+             and t.value is not None and np.isfinite(t.value)
+-            and all(n in t.params for n in search_space)
++            and self._trial_has_params(t, search_space)
+         ]
+         if len(completed) < self.n_init:
+             return {}                       # warm-up: independent random sampling
+ 
+         if self._codec is None or set(self._codec.names) != set(search_space):
+-            self._codec = _Codec(search_space)
++            self._codec = self._make_codec(search_space)
+             self._tr_state = None
+             self._model = None
+             self._pending = []
+@@ -211,6 +217,7 @@
+                 train_z.to(self._device), train_y.to(self._device),
+                 batch_size=self.bsz, n_candidates=self.n_candidates,
+                 device=self._device, cat_blocks=self._codec.cat_blocks,
++                project_candidates=getattr(self._codec, "project_candidates", None),
+             )
+         cand = cand.detach().cpu().numpy()
+         self._pending = [self._codec.decode(np.clip(row, 0.0, 1.0)) for row in cand]

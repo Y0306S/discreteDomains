@@ -1,6 +1,6 @@
 # ML, Taskset, query and peptide results on Hugging Face
 
-Destination: private dataset
+Destination: public dataset
 <https://huggingface.co/datasets/shansoround/discrete-domains-results>.
 The repository has been created. The authoritative completion record is
 `/root/data/discreteDomains-results/hf-results-publication.json`, written only
@@ -45,7 +45,7 @@ resume boundary. Exact continuation needs a matching journal, pool, saved state,
 recipe and source identity captured at a coordinated checkpoint boundary.
 Do not interpret old PIDs/status files as evidence of a running destination job.
 
-The dataset uploader checks local archive hashes again, uploads to a private
+The dataset uploader checks local archive hashes again, uploads to the configured
 destination, verifies remote LFS SHA256/size at an immutable revision and
 downloads the index for equality verification. Credentials are supplied by the
 existing Hugging Face login. The user authorized HF Mirror as the transport;
@@ -55,10 +55,20 @@ Model weights use separate repositories and revision receipts described in
 [MODELS.md](MODELS.md). GitHub contains the code, prompts, recipes, deployment
 tools and small comparison tables.
 
+## December publication index
+
+The [online artifact catalog](../migration/inventory/online-artifacts.json) links
+existing verified receipts at immutable revisions for later query BOLT, peptide
+warm250 BOLT and cumulative query/TaskSet stages. It records saved receipt evidence;
+this source update does not reupload tensors or claim every new artifact complete.
+Full checkpoint weights use separate model repositories. See
+[ONLINE_EXPERIMENTS.md](ONLINE_EXPERIMENTS.md) for exact budget, source/fallback,
+cohort and partial-run interpretation.
+
 ## Expanded result coverage on 29 November
 
 The original dataset snapshot covered query and peptide. ML and Taskset are
-being added to separate folders of the same private dataset, preserving the
+being added to separate folders of the same dataset, preserving the
 existing verified revision. `migration/inventory/results-coverage.json` lists
 the discovered source roots; it describes scope, not upload completion.
 

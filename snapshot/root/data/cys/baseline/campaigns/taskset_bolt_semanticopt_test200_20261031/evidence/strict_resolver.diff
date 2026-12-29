@@ -1,0 +1,19 @@
+--- frozen_bolt_ml
++++ taskset_shared_resolver
+@@ -220,9 +220,14 @@
+             hp = self.hps[name]
+             reason = self._invalid_reason(hp, value)
+             if reason is not None:
+-                repaired[name] = hp.default_value
++                default = hp.default_value
++                if isinstance(hp, IntegerHyperparameter):
++                    default = int(default)
++                elif isinstance(hp, FloatHyperparameter):
++                    default = float(default)
++                repaired[name] = default
+                 self.last_record["repairs"][name] = {
+-                    "original": value, "replacement": hp.default_value, "reason": reason}
++                    "original": value, "replacement": default, "reason": reason}
+         return repaired
+ 
+     def _validate(self, values, fill=False):

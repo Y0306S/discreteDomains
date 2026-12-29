@@ -1,9 +1,16 @@
 # Baseline code and new-server requirements
 
-Audited 22 November 2026. The actual directory is **`/root/data/cys/baseline`**
+Historical baseline audit: 22 November 2026. December additions and protocol
+amendments are in [ONLINE_EXPERIMENTS.md](ONLINE_EXPERIMENTS.md), including
+author-VAE BOLT, Bao-initialized query RGPE and the top8/five-round-fit/freeze40
+peptide RGPE continuation. Preserve their distinct initializations, frozen versus
+mutable VAE policies, legacy prefixes and fresh/proposal budgets.
+
+ The actual directory is **`/root/data/cys/baseline`**
 (singular). This guide covers the peptide and query experiments in this repo.
-The shared harness also contains ML/TaskSet implementations; migrating their
-complete datasets and campaigns is a separate scope from this discrete kit.
+The shared harness also contains ML/TaskSet implementations. The newer cumulative
+BOLT capture includes TaskSet orchestration and dependencies; full datasets and
+model/result artifacts still require their separate manifests.
 
 All paths below are restored absolute paths. Their source copies live at
 `../snapshot/` followed by the same path without its leading slash. Restore

@@ -7,17 +7,22 @@ Final trained variants remain distinct even when only one was used by a given
 evaluation. Intermediate checkpoints, optimizer states and training RNG are
 excluded from these model bundles.
 
-Hugging Face publication is in progress under **`shansoround`**, using the
-user-authorized `HF_ENDPOINT=https://hf-mirror.com` because direct HTTPS to
-`huggingface.co` is unavailable on the campaign hosts. Authentication, private
-repository creation and verified model uploads succeeded through that endpoint.
-The live receipt, rather than this static document, identifies completed bundles.
-Prepared
-bundles live on shared storage at `/root/data/discreteDomains-final-models/hf`;
-ordinary immutable model files are linked to their original paths so preparation
-does not duplicate tens of GiB. Transfer the actual files, not these local links.
-New model repositories are private. GitHub code is already public at
-<https://github.com/Y0306S/discreteDomains>.
+Hugging Face publication uses **`shansoround`**, with the authorized
+`HF_ENDPOINT=https://hf-mirror.com` transport where direct access is unavailable.
+Publication and visibility must be read per bundle from its verified receipt;
+the older initial private-upload policy below is historical. The results dataset
+is public. Recorded local weights do not establish successful model publication.
+
+The December [online experiment map](ONLINE_EXPERIMENTS.md) and
+[cohort artifact catalog](../migration/inventory/online-artifacts.json) add the
+shared FSBO checkpoints after cohorts1–3 and cumulative LLM prefix checkpoints.
+Retain **each model actually used for a held-out cohort**, its exact tokenizer,
+base identity, training dataset/config and weight digest. Automatic results-stage
+exports omit weight tensors; a training-stage receipt is not a model-upload receipt.
+The original `final-models.json` remains the historical model inventory.
+
+Prepared historical bundles live at `/root/data/discreteDomains-final-models/hf`.
+They may contain local links; transfer actual payloads rather than dangling links.
 
 ## Method and model mapping
 
@@ -89,8 +94,9 @@ HF_ENDPOINT=https://hf-mirror.com HF_HUB_DISABLE_PROGRESS_BARS=1 \
 
 Repositories are named `YOUR_NAMESPACE/discrete-domains-MODEL_ID`. The uploader
 checks that every catalog bundle was prepared; partial publication can be
-explicitly selected with repeated `--id`. Existing public model destinations
-are refused. It verifies remote file sizes and LFS SHA256, downloads small
+explicitly selected with repeated `--id`. The original uploader policy refused existing public model destinations; check
+the active uploader version and explicit visibility option for later public
+publication. Never infer model-upload success from visibility alone. It verifies remote file sizes and LFS SHA256, downloads small
 non-LFS files for SHA256 checks and verifies the provenance manifest at the
 returned commit. Verified revisions are recorded outside Git in
 `/root/data/discreteDomains-final-models/hf-publication.json`. Keep that receipt

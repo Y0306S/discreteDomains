@@ -1,0 +1,13 @@
+# Query VAE capacity assessment — 1 December 2026
+
+The 24 VAE services are healthy. The pool has spare capacity overall, with uneven queues and transient contention. Adding replicas is feasible, but SQL evaluation dominates end-to-end runtime.
+
+Fresh observation: 388 completed decode requests over approximately 80.3 seconds, zero new service errors. Mean reported queue time 2.06 seconds/request; execution 2.22 seconds/request. A busy endpoint (23306) averaged 8.73 seconds queue time while endpoints23319–23323 had almost none. These are aggregate means of completed requests, not latency percentiles or simultaneous queue-depth measurements. Health probes use the same mutex as inference and may wait behind active requests. Snapshot counters are collected concurrently but at slightly different per-endpoint times.
+
+The GPU host consumed 10.4 CPU cores against a 28-core quota; all16A16 GPUs have approximately15GiB each and used only180–358MiB each at the spot check. GPU activity is bursty; instantaneous utilization does not establish sustained GPU saturation. The GPU host has112GiB memory quota and approximately75GiB was in use at the spot check, with no OOM events. An additional eight lightweight VAE processes (24→32, two per GPU) appear feasible; incremental throughput must be benchmarked because CPU dispatch and GPU contention can offset benefits.
+
+Completed-round profile: 768 rounds in the last two hours, excluding rounds crossing the restart drain. Mean preparation 60.6 seconds (includes encoding, GP work, decoding, queues, and wrapper overhead); mean sequential SQL evaluation 317.4 seconds. SQL accounts for 84.0% of sampled round wall time. Even eliminating all preparation would imply at most approximately1.19× speed for these sampled rounds at fixed SQL times, not a forecast for the remaining campaign. Doubling VAE count cannot double total campaign throughput.
+
+Routing inspection: the current runner rotates its endpoint list by worker slot, then adds the worker offset again inside the single-vector decoder. For48workers and24endpoints, identical slot-pair offsets and reset per-batch index contribute to collisions, especially for short retry batches. It does not use least-busy scheduling. Balance request assignment across the existing pool before or alongside a measured24→32 trial. Preserve per-vector request seeds, existing committed proposals, SQL journals, model checkpoint, and exact evaluation budgets. Neither scaling nor routing was changed during this read-only assessment.
+
+Evidence: sample0.json through sample3.json, capacity_summary.json, stage_profile.json.

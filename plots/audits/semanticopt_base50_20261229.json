@@ -1,0 +1,527 @@
+{
+  "aggregate": {
+    "completed_tasks": 10,
+    "evaluations": 7500,
+    "llm_requests": 3000,
+    "random_fallback_fraction": 0.9508,
+    "rejection_events": {
+      "duplicate_configuration": 23083,
+      "invalid_query_plan": 5396,
+      "parse_or_response_schema_error": 115
+    },
+    "rejection_messages": {
+      "Duplicate configuration": 23083,
+      "Expecting ',' delimiter: line 1 column 1500 (char 1499)": 1,
+      "Expecting ',' delimiter: line 1 column 1505 (char 1504)": 1,
+      "Expecting ',' delimiter: line 1 column 1514 (char 1513)": 1,
+      "Expecting ',' delimiter: line 1 column 1519 (char 1518)": 1,
+      "Expecting ',' delimiter: line 1 column 16388 (char 16387)": 37,
+      "Expecting ',' delimiter: line 1 column 16392 (char 16391)": 9,
+      "Expecting ',' delimiter: line 1 column 16396 (char 16395)": 1,
+      "Expecting ',' delimiter: line 1 column 16424 (char 16423)": 1,
+      "Expecting ',' delimiter: line 1 column 2237 (char 2236)": 1,
+      "Expecting ',' delimiter: line 1 column 2889 (char 2888)": 1,
+      "Expecting ',' delimiter: line 1 column 2989 (char 2988)": 1,
+      "Expecting ',' delimiter: line 11 column 148 (char 1523)": 1,
+      "Expecting ',' delimiter: line 2 column 16385 (char 16386)": 9,
+      "Expecting ',' delimiter: line 3 column 16146 (char 16389)": 1,
+      "Expecting ',' delimiter: line 3 column 16286 (char 16389)": 1,
+      "Expecting value: line 1 column 16388 (char 16387)": 31,
+      "Expecting value: line 1 column 16392 (char 16391)": 3,
+      "Expecting value: line 1 column 16396 (char 16395)": 1,
+      "Expecting value: line 1 column 16408 (char 16407)": 2,
+      "Expecting value: line 1 column 16420 (char 16419)": 1,
+      "Expecting value: line 1 column 16424 (char 16423)": 1,
+      "Expecting value: line 2 column 16384 (char 16385)": 2,
+      "Expecting value: line 2 column 16385 (char 16386)": 4,
+      "Expecting value: line 3 column 16051 (char 16389)": 1,
+      "Expecting value: line 6 column 15585 (char 16398)": 1,
+      "Extra data: line 1 column 2498 (char 2497)": 1,
+      "Invalid canonical query configuration: Plan joins a component to itself; implicit codec repair required": 859,
+      "Invalid canonical query configuration: Plan must contain integer join groups of five": 2870,
+      "Invalid canonical query configuration: Plan references a table/alias outside this query": 131,
+      "Invalid canonical query configuration: Plan requires implicit codec repair or is noncanonical": 500,
+      "Invalid canonical query configuration: Unsupported join operator": 433,
+      "Invalid canonical query configuration: Wrong number of joins": 603
+    },
+    "requests_hitting_output_limit": 106,
+    "sources": {
+      "llm": 369,
+      "random_fallback": 7131
+    }
+  },
+  "campaign": "/root/data/cys/baseline/campaigns/semanticopt_online_query_base50_qwen35_20261228",
+  "captured_at_utc": "2026-12-29T05:54:30.238696+00:00",
+  "interpretation": "Rejection counts are validation/parse events, not oracle outcomes, with different denominators. Output-limit hits do not by themselves prove truncation. Source outcome comparisons are descriptive, not randomized: proposals occur at different stages with different incumbent values. Only completed tasks are included; do not extrapolate to the full cohort.",
+  "status_at": 1798523668.3775227,
+  "status_sha256": "7c51c4cc0a91b12c3bed2f1bc65a900d5e905aceaf858daf98d3e588efa0286f",
+  "tasks": [
+    {
+      "evaluations": 750,
+      "final_best_seconds": 2.223641484975815,
+      "initial_best_seconds": 4.235899060964584,
+      "journal_logical_sha256": "7389fe0905c5cf94fa15805039ea7f71db0fcca2ffcfd4e05def020d184d5e7c",
+      "llm_requests": 300,
+      "outcomes_by_source": {
+        "llm": {
+          "censored": 27,
+          "evaluations": 46,
+          "incumbent_improvements": 0,
+          "uncensored": 19
+        },
+        "random_fallback": {
+          "censored": 469,
+          "evaluations": 704,
+          "incumbent_improvements": 2,
+          "uncensored": 235
+        }
+      },
+      "rejection_events": {
+        "duplicate_configuration": 2411,
+        "invalid_query_plan": 291,
+        "parse_or_response_schema_error": 25
+      },
+      "rejection_messages": {
+        "Duplicate configuration": 2411,
+        "Expecting ',' delimiter: line 1 column 1500 (char 1499)": 1,
+        "Expecting ',' delimiter: line 1 column 1505 (char 1504)": 1,
+        "Expecting ',' delimiter: line 1 column 1514 (char 1513)": 1,
+        "Expecting ',' delimiter: line 1 column 1519 (char 1518)": 1,
+        "Expecting ',' delimiter: line 1 column 16388 (char 16387)": 6,
+        "Expecting ',' delimiter: line 1 column 16392 (char 16391)": 1,
+        "Expecting ',' delimiter: line 1 column 16396 (char 16395)": 1,
+        "Expecting ',' delimiter: line 1 column 2237 (char 2236)": 1,
+        "Expecting ',' delimiter: line 11 column 148 (char 1523)": 1,
+        "Expecting ',' delimiter: line 3 column 16146 (char 16389)": 1,
+        "Expecting value: line 1 column 16388 (char 16387)": 6,
+        "Expecting value: line 1 column 16392 (char 16391)": 1,
+        "Expecting value: line 1 column 16420 (char 16419)": 1,
+        "Expecting value: line 2 column 16385 (char 16386)": 1,
+        "Expecting value: line 6 column 15585 (char 16398)": 1,
+        "Invalid canonical query configuration: Plan joins a component to itself; implicit codec repair required": 72,
+        "Invalid canonical query configuration: Plan must contain integer join groups of five": 122,
+        "Invalid canonical query configuration: Plan references a table/alias outside this query": 3,
+        "Invalid canonical query configuration: Plan requires implicit codec repair or is noncanonical": 31,
+        "Invalid canonical query configuration: Unsupported join operator": 21,
+        "Invalid canonical query configuration: Wrong number of joins": 42
+      },
+      "requests_hitting_output_limit": 19,
+      "sources": {
+        "llm": 46,
+        "random_fallback": 704
+      },
+      "task": "CEB_6A375"
+    },
+    {
+      "evaluations": 750,
+      "final_best_seconds": 0.2487412840127945,
+      "initial_best_seconds": 1.943930245935917,
+      "journal_logical_sha256": "260bc8eadd34c7f77c8592bfc374ee717b55d543d5de58cd352c13796e56b468",
+      "llm_requests": 300,
+      "outcomes_by_source": {
+        "llm": {
+          "censored": 7,
+          "evaluations": 36,
+          "incumbent_improvements": 0,
+          "uncensored": 29
+        },
+        "random_fallback": {
+          "censored": 143,
+          "evaluations": 714,
+          "incumbent_improvements": 6,
+          "uncensored": 571
+        }
+      },
+      "rejection_events": {
+        "duplicate_configuration": 2259,
+        "invalid_query_plan": 625,
+        "parse_or_response_schema_error": 8
+      },
+      "rejection_messages": {
+        "Duplicate configuration": 2259,
+        "Expecting ',' delimiter: line 1 column 16388 (char 16387)": 2,
+        "Expecting ',' delimiter: line 1 column 16392 (char 16391)": 2,
+        "Expecting ',' delimiter: line 2 column 16385 (char 16386)": 3,
+        "Expecting value: line 1 column 16392 (char 16391)": 1,
+        "Invalid canonical query configuration: Plan joins a component to itself; implicit codec repair required": 77,
+        "Invalid canonical query configuration: Plan must contain integer join groups of five": 403,
+        "Invalid canonical query configuration: Plan references a table/alias outside this query": 11,
+        "Invalid canonical query configuration: Plan requires implicit codec repair or is noncanonical": 22,
+        "Invalid canonical query configuration: Unsupported join operator": 59,
+        "Invalid canonical query configuration: Wrong number of joins": 53
+      },
+      "requests_hitting_output_limit": 8,
+      "sources": {
+        "llm": 36,
+        "random_fallback": 714
+      },
+      "task": "CEB_2C202"
+    },
+    {
+      "evaluations": 750,
+      "final_best_seconds": 2.4730905890464783,
+      "initial_best_seconds": 5.50097931176424,
+      "journal_logical_sha256": "4ad0aef0a85bc021ea02ad95f107a76404b2b2fea6698ca1dc056dc4896b6eca",
+      "llm_requests": 300,
+      "outcomes_by_source": {
+        "llm": {
+          "censored": 8,
+          "evaluations": 24,
+          "incumbent_improvements": 0,
+          "uncensored": 16
+        },
+        "random_fallback": {
+          "censored": 272,
+          "evaluations": 726,
+          "incumbent_improvements": 4,
+          "uncensored": 454
+        }
+      },
+      "rejection_events": {
+        "duplicate_configuration": 2391,
+        "invalid_query_plan": 505,
+        "parse_or_response_schema_error": 8
+      },
+      "rejection_messages": {
+        "Duplicate configuration": 2391,
+        "Expecting ',' delimiter: line 1 column 16392 (char 16391)": 1,
+        "Expecting ',' delimiter: line 2 column 16385 (char 16386)": 3,
+        "Expecting value: line 1 column 16388 (char 16387)": 3,
+        "Expecting value: line 2 column 16384 (char 16385)": 1,
+        "Invalid canonical query configuration: Plan joins a component to itself; implicit codec repair required": 96,
+        "Invalid canonical query configuration: Plan must contain integer join groups of five": 272,
+        "Invalid canonical query configuration: Plan references a table/alias outside this query": 16,
+        "Invalid canonical query configuration: Plan requires implicit codec repair or is noncanonical": 23,
+        "Invalid canonical query configuration: Unsupported join operator": 29,
+        "Invalid canonical query configuration: Wrong number of joins": 69
+      },
+      "requests_hitting_output_limit": 8,
+      "sources": {
+        "llm": 24,
+        "random_fallback": 726
+      },
+      "task": "CEB_1A2857"
+    },
+    {
+      "evaluations": 750,
+      "final_best_seconds": 4.8832568898797035,
+      "initial_best_seconds": 6.908783681690693,
+      "journal_logical_sha256": "37a365654a160b3d2431c9341ac096141d72647d558717b5f41acac6dd21d8ca",
+      "llm_requests": 300,
+      "outcomes_by_source": {
+        "llm": {
+          "censored": 23,
+          "evaluations": 45,
+          "incumbent_improvements": 2,
+          "uncensored": 22
+        },
+        "random_fallback": {
+          "censored": 463,
+          "evaluations": 705,
+          "incumbent_improvements": 1,
+          "uncensored": 242
+        }
+      },
+      "rejection_events": {
+        "duplicate_configuration": 2384,
+        "invalid_query_plan": 491,
+        "parse_or_response_schema_error": 8
+      },
+      "rejection_messages": {
+        "Duplicate configuration": 2384,
+        "Expecting ',' delimiter: line 1 column 16388 (char 16387)": 3,
+        "Expecting ',' delimiter: line 1 column 16392 (char 16391)": 1,
+        "Expecting value: line 1 column 16388 (char 16387)": 3,
+        "Expecting value: line 1 column 16424 (char 16423)": 1,
+        "Invalid canonical query configuration: Plan joins a component to itself; implicit codec repair required": 60,
+        "Invalid canonical query configuration: Plan must contain integer join groups of five": 218,
+        "Invalid canonical query configuration: Plan references a table/alias outside this query": 9,
+        "Invalid canonical query configuration: Plan requires implicit codec repair or is noncanonical": 60,
+        "Invalid canonical query configuration: Unsupported join operator": 21,
+        "Invalid canonical query configuration: Wrong number of joins": 123
+      },
+      "requests_hitting_output_limit": 8,
+      "sources": {
+        "llm": 45,
+        "random_fallback": 705
+      },
+      "task": "CEB_2A19"
+    },
+    {
+      "evaluations": 750,
+      "final_best_seconds": 2.881778858602047,
+      "initial_best_seconds": 6.119586981832981,
+      "journal_logical_sha256": "cdbe3203faa5ecfb822b690d45d1e2c33e2c431535891c50a16fc1e74c3fd7f3",
+      "llm_requests": 300,
+      "outcomes_by_source": {
+        "llm": {
+          "censored": 14,
+          "evaluations": 44,
+          "incumbent_improvements": 1,
+          "uncensored": 30
+        },
+        "random_fallback": {
+          "censored": 257,
+          "evaluations": 706,
+          "incumbent_improvements": 3,
+          "uncensored": 449
+        }
+      },
+      "rejection_events": {
+        "duplicate_configuration": 2170,
+        "invalid_query_plan": 686,
+        "parse_or_response_schema_error": 10
+      },
+      "rejection_messages": {
+        "Duplicate configuration": 2170,
+        "Expecting ',' delimiter: line 1 column 16388 (char 16387)": 3,
+        "Expecting ',' delimiter: line 1 column 16392 (char 16391)": 1,
+        "Expecting value: line 1 column 16388 (char 16387)": 5,
+        "Expecting value: line 1 column 16408 (char 16407)": 1,
+        "Invalid canonical query configuration: Plan joins a component to itself; implicit codec repair required": 107,
+        "Invalid canonical query configuration: Plan must contain integer join groups of five": 420,
+        "Invalid canonical query configuration: Plan references a table/alias outside this query": 20,
+        "Invalid canonical query configuration: Plan requires implicit codec repair or is noncanonical": 52,
+        "Invalid canonical query configuration: Unsupported join operator": 70,
+        "Invalid canonical query configuration: Wrong number of joins": 17
+      },
+      "requests_hitting_output_limit": 10,
+      "sources": {
+        "llm": 44,
+        "random_fallback": 706
+      },
+      "task": "CEB_1A1232"
+    },
+    {
+      "evaluations": 750,
+      "final_best_seconds": 3.424215152859688,
+      "initial_best_seconds": 7.213007427752018,
+      "journal_logical_sha256": "dbc6b4ab11c2a48935de5c6f1c595e14d3bcbb768e78c4db01a78cdf3fd631e4",
+      "llm_requests": 300,
+      "outcomes_by_source": {
+        "llm": {
+          "censored": 17,
+          "evaluations": 36,
+          "incumbent_improvements": 0,
+          "uncensored": 19
+        },
+        "random_fallback": {
+          "censored": 435,
+          "evaluations": 714,
+          "incumbent_improvements": 5,
+          "uncensored": 279
+        }
+      },
+      "rejection_events": {
+        "duplicate_configuration": 2014,
+        "invalid_query_plan": 710,
+        "parse_or_response_schema_error": 24
+      },
+      "rejection_messages": {
+        "Duplicate configuration": 2014,
+        "Expecting ',' delimiter: line 1 column 16388 (char 16387)": 12,
+        "Expecting ',' delimiter: line 2 column 16385 (char 16386)": 1,
+        "Expecting value: line 1 column 16388 (char 16387)": 7,
+        "Expecting value: line 1 column 16392 (char 16391)": 1,
+        "Expecting value: line 1 column 16396 (char 16395)": 1,
+        "Expecting value: line 1 column 16408 (char 16407)": 1,
+        "Expecting value: line 2 column 16385 (char 16386)": 1,
+        "Invalid canonical query configuration: Plan joins a component to itself; implicit codec repair required": 98,
+        "Invalid canonical query configuration: Plan must contain integer join groups of five": 371,
+        "Invalid canonical query configuration: Plan references a table/alias outside this query": 19,
+        "Invalid canonical query configuration: Plan requires implicit codec repair or is noncanonical": 85,
+        "Invalid canonical query configuration: Unsupported join operator": 50,
+        "Invalid canonical query configuration: Wrong number of joins": 87
+      },
+      "requests_hitting_output_limit": 24,
+      "sources": {
+        "llm": 36,
+        "random_fallback": 714
+      },
+      "task": "CEB_2B267"
+    },
+    {
+      "evaluations": 750,
+      "final_best_seconds": 1.5836173966526985,
+      "initial_best_seconds": 2.010650148615241,
+      "journal_logical_sha256": "1ded0e4ae84c1faf9a78e1d913ce67b390b5bf2e32fc3959957fa8964e1ce758",
+      "llm_requests": 300,
+      "outcomes_by_source": {
+        "llm": {
+          "censored": 4,
+          "evaluations": 22,
+          "incumbent_improvements": 0,
+          "uncensored": 18
+        },
+        "random_fallback": {
+          "censored": 273,
+          "evaluations": 728,
+          "incumbent_improvements": 1,
+          "uncensored": 455
+        }
+      },
+      "rejection_events": {
+        "duplicate_configuration": 2187,
+        "invalid_query_plan": 731,
+        "parse_or_response_schema_error": 6
+      },
+      "rejection_messages": {
+        "Duplicate configuration": 2187,
+        "Expecting ',' delimiter: line 1 column 16388 (char 16387)": 3,
+        "Expecting ',' delimiter: line 1 column 16424 (char 16423)": 1,
+        "Expecting value: line 1 column 16388 (char 16387)": 2,
+        "Invalid canonical query configuration: Plan joins a component to itself; implicit codec repair required": 100,
+        "Invalid canonical query configuration: Plan must contain integer join groups of five": 423,
+        "Invalid canonical query configuration: Plan references a table/alias outside this query": 23,
+        "Invalid canonical query configuration: Plan requires implicit codec repair or is noncanonical": 41,
+        "Invalid canonical query configuration: Unsupported join operator": 96,
+        "Invalid canonical query configuration: Wrong number of joins": 48
+      },
+      "requests_hitting_output_limit": 6,
+      "sources": {
+        "llm": 22,
+        "random_fallback": 728
+      },
+      "task": "CEB_1A1206"
+    },
+    {
+      "evaluations": 750,
+      "final_best_seconds": 3.459526911377907,
+      "initial_best_seconds": 4.540504289790988,
+      "journal_logical_sha256": "6f07f8591c8ddc606a5f613f0320e2f1d0d3867a6d3f4c6641337f222dca286d",
+      "llm_requests": 300,
+      "outcomes_by_source": {
+        "llm": {
+          "censored": 10,
+          "evaluations": 31,
+          "incumbent_improvements": 0,
+          "uncensored": 21
+        },
+        "random_fallback": {
+          "censored": 292,
+          "evaluations": 719,
+          "incumbent_improvements": 3,
+          "uncensored": 427
+        }
+      },
+      "rejection_events": {
+        "duplicate_configuration": 2518,
+        "invalid_query_plan": 431,
+        "parse_or_response_schema_error": 2
+      },
+      "rejection_messages": {
+        "Duplicate configuration": 2518,
+        "Expecting ',' delimiter: line 1 column 16392 (char 16391)": 1,
+        "Expecting ',' delimiter: line 3 column 16286 (char 16389)": 1,
+        "Invalid canonical query configuration: Plan joins a component to itself; implicit codec repair required": 58,
+        "Invalid canonical query configuration: Plan must contain integer join groups of five": 246,
+        "Invalid canonical query configuration: Plan references a table/alias outside this query": 7,
+        "Invalid canonical query configuration: Plan requires implicit codec repair or is noncanonical": 54,
+        "Invalid canonical query configuration: Unsupported join operator": 32,
+        "Invalid canonical query configuration: Wrong number of joins": 34
+      },
+      "requests_hitting_output_limit": 2,
+      "sources": {
+        "llm": 31,
+        "random_fallback": 719
+      },
+      "task": "CEB_9A63"
+    },
+    {
+      "evaluations": 750,
+      "final_best_seconds": 2.1251294538378716,
+      "initial_best_seconds": 4.591436691582203,
+      "journal_logical_sha256": "f6247342daeddc45288ba1a5bc08f6e6171cf9e968d5f52f80c2de9ca1e5ccbf",
+      "llm_requests": 300,
+      "outcomes_by_source": {
+        "llm": {
+          "censored": 21,
+          "evaluations": 46,
+          "incumbent_improvements": 0,
+          "uncensored": 25
+        },
+        "random_fallback": {
+          "censored": 430,
+          "evaluations": 704,
+          "incumbent_improvements": 3,
+          "uncensored": 274
+        }
+      },
+      "rejection_events": {
+        "duplicate_configuration": 2254,
+        "invalid_query_plan": 520,
+        "parse_or_response_schema_error": 18
+      },
+      "rejection_messages": {
+        "Duplicate configuration": 2254,
+        "Expecting ',' delimiter: line 1 column 16388 (char 16387)": 5,
+        "Expecting ',' delimiter: line 1 column 16392 (char 16391)": 2,
+        "Expecting ',' delimiter: line 1 column 2889 (char 2888)": 1,
+        "Expecting ',' delimiter: line 1 column 2989 (char 2988)": 1,
+        "Expecting ',' delimiter: line 2 column 16385 (char 16386)": 1,
+        "Expecting value: line 1 column 16388 (char 16387)": 4,
+        "Expecting value: line 2 column 16384 (char 16385)": 1,
+        "Expecting value: line 2 column 16385 (char 16386)": 1,
+        "Expecting value: line 3 column 16051 (char 16389)": 1,
+        "Extra data: line 1 column 2498 (char 2497)": 1,
+        "Invalid canonical query configuration: Plan joins a component to itself; implicit codec repair required": 124,
+        "Invalid canonical query configuration: Plan must contain integer join groups of five": 189,
+        "Invalid canonical query configuration: Plan references a table/alias outside this query": 15,
+        "Invalid canonical query configuration: Plan requires implicit codec repair or is noncanonical": 74,
+        "Invalid canonical query configuration: Unsupported join operator": 31,
+        "Invalid canonical query configuration: Wrong number of joins": 87
+      },
+      "requests_hitting_output_limit": 15,
+      "sources": {
+        "llm": 46,
+        "random_fallback": 704
+      },
+      "task": "CEB_2B146"
+    },
+    {
+      "evaluations": 750,
+      "final_best_seconds": 2.6424180790781975,
+      "initial_best_seconds": 4.804506115615368,
+      "journal_logical_sha256": "898793b223417c4157c1c153aad2a4aaf83a375869ea30ad82b711581d668281",
+      "llm_requests": 300,
+      "outcomes_by_source": {
+        "llm": {
+          "censored": 16,
+          "evaluations": 39,
+          "incumbent_improvements": 0,
+          "uncensored": 23
+        },
+        "random_fallback": {
+          "censored": 260,
+          "evaluations": 711,
+          "incumbent_improvements": 4,
+          "uncensored": 451
+        }
+      },
+      "rejection_events": {
+        "duplicate_configuration": 2495,
+        "invalid_query_plan": 406,
+        "parse_or_response_schema_error": 6
+      },
+      "rejection_messages": {
+        "Duplicate configuration": 2495,
+        "Expecting ',' delimiter: line 1 column 16388 (char 16387)": 3,
+        "Expecting ',' delimiter: line 2 column 16385 (char 16386)": 1,
+        "Expecting value: line 1 column 16388 (char 16387)": 1,
+        "Expecting value: line 2 column 16385 (char 16386)": 1,
+        "Invalid canonical query configuration: Plan joins a component to itself; implicit codec repair required": 67,
+        "Invalid canonical query configuration: Plan must contain integer join groups of five": 206,
+        "Invalid canonical query configuration: Plan references a table/alias outside this query": 8,
+        "Invalid canonical query configuration: Plan requires implicit codec repair or is noncanonical": 58,
+        "Invalid canonical query configuration: Unsupported join operator": 24,
+        "Invalid canonical query configuration: Wrong number of joins": 43
+      },
+      "requests_hitting_output_limit": 6,
+      "sources": {
+        "llm": 39,
+        "random_fallback": 711
+      },
+      "task": "CEB_1A1252"
+    }
+  ]
+}
