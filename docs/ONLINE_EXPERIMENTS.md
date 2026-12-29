@@ -81,8 +81,33 @@ Also preserve the query retry-prompt policy in `code/batch.py`: new rounds can
 reuse their first full prompt for all retries to enable KV reuse. In that mode
 the in-memory rejection list changes but the repeated prompt does not receive
 those new errors. This can contribute to repeated attempts; the journals do
-not establish its causal effect. Prompt/schema changes or constrained generation
-should be tested as a separately named experiment rather than rewriting this run.
+not establish its causal effect. Changes to prompting must retain their own
+identity and request-level provenance; do not relabel earlier trajectories.
+
+On 29 December, the user requested explicit join-encoding rules in the prompt.
+The amendment `query_aliases_explicit_v2_20261229` adds per-task allowed table/alias
+pairs, the exact number of joins and integers, zero-based table IDs and one-based
+aliases, component merging, inherited left representatives, full-tree completion,
+operator IDs, semantic preservation, novelty and JSON-only output. Rules are
+present in each newly constructed query prompt, not only in post-generation checks. The rules
+match the production validator; they do not add a cross-join ban or weaken checks.
+
+The [amendment capture](../migration/inventory/semanticopt-prompt-rules-v2.json)
+records the updated files. Its source and deployment tools are preserved under the SemanticOPT
+campaign's `operations/prompt_rules_v2_20261229/`. Its `policy.json` records the
+previous identity, code hashes and per-task evaluation boundary. Newly constructed
+requests include the rule version/hash; accepted proposals record the policy of
+the **actual saved request**. Existing requests and completed/partial batches keep
+their original messages and results. A saved legacy request replayed after rollout
+is labelled legacy, not v2. This creates a mixed-policy continuation; compare the
+policy segments separately rather than treating them as a clean prompt ablation.
+The December audit above concerns the original implicit-rule policy.
+
+The model, 50+750 budget, initialization, SQL timeout, fallback, validator and
+retry-prompt reuse policy stay fixed. The envelope check uses the local tokenizer
+and all 2,500 initialization plans; it performs no model inference or SQL calls.
+The tests cover real codec validity (including repeated aliases and independent
+branches), unchanged peptide prompts, and legacy/new request replay.
 
 Reproduce this audit from restored journals, without inference or SQL execution:
 

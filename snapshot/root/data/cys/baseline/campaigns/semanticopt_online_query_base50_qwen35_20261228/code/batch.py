@@ -2,6 +2,7 @@
 import json
 from protocol import canonical, sig4
 from random_fallback import choose_fallback
+from query_prompt_rules import enrich_query_context, request_prompt_policy
 
 SYSTEM = ('You are a black-box optimization assistant. Minimize the specified objective. '
           'Return exactly one compact JSON object with numbered keys "1" through the requested count. '
@@ -22,6 +23,8 @@ def remaining_in_round(completed, total, size=50):
 
 
 def batch_messages(context, initial, rows, total, count, accepted, errors, window, size=50):
+    if 'table_symbols' in context and 'query_tables' in context:
+        context = enrich_query_context(context)
     good = [r for r in initial + rows if r['status'] == 'success' and not r.get('censored')]
     def compact(row):
         return {k: sig4(v) if k == 'objective' else v for k, v in row.items()
@@ -150,9 +153,12 @@ def ensure_batch(db, get, put, *, recipe, domain, context, initial, rows, total,
             accepted, errors = accept_candidates(configs, validate, excluded, needed)
         except (ValueError, TypeError, KeyError, IndexError) as exc:
             configs, accepted, errors = [], [], [dict(error=str(exc))]
+        prompt_provenance = request_prompt_policy(request) if domain == 'query' else {}
+        if domain == 'query':
+            build.setdefault('query_prompt_policies', {})[str(attempt)] = prompt_provenance
         build['items'].extend(dict(answer=dict(next_configuration=c), provenance=dict(
             source='llm', selection='direct_batch', batch_start=start, batch_size=size,
-            request_attempt=attempt+1, batch_policy_sha256=sha,
+            request_attempt=attempt+1, batch_policy_sha256=sha, **prompt_provenance,
             **({'retry_prompt_policy_sha256': build['retry_prompt_policy_sha256']}
                if reuse_prompt else {}))) for c in accepted)
         build['errors'].extend(errors); build['attempts'] += 1
@@ -167,7 +173,9 @@ def ensure_batch(db, get, put, *, recipe, domain, context, initial, rows, total,
         c, provenance = choose_fallback(domain, context, validate, excluded, rejected,
             seed=recipe['seed'], number=start+len(build['items']), policy=fallback)
         provenance.update(trigger='LLM_batch_requests_exhausted', llm_batch_requests=build['attempts'],
-            batch_start=start, batch_size=size, batch_policy_sha256=sha)
+            batch_start=start, batch_size=size, batch_policy_sha256=sha,
+            **({'query_prompt_policies': build.get('query_prompt_policies', {})}
+               if domain == 'query' else {}))
         build['items'].append(dict(answer=dict(next_configuration=c), provenance=provenance))
         excluded.add(canonical(c))
     batch = dict(start=start, items=build['items'], policy_sha256=sha, requested=count,
