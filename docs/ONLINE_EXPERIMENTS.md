@@ -174,6 +174,13 @@ Full histories and raw inference output belong in the public
 dataset. Model weights use separate model repositories. Link immutable revisions
 and hashes, not just a moving `main` branch.
 
+The [query input bundle](QUERY_CAMPAIGN_INPUTS.md) now supplies the exact frozen
+starting pool, per-cohort additional20 pools, service manifests and other JSON
+pins for the author200 BOLT baseline and online query cohorts2–4. Use the
+revision-pinned `migration/query_campaign_inputs.py restore` command rather than
+regenerating missing starts. The source-only exporter still intentionally omits
+these measured/generated data pools from Git.
+
 Every deployed online cohort checkpoint is a required reproducibility input,
 even if it is not the last trained model. Recorded local checkpoints are **not**
 proof of HF model publication: several automatic stage exports explicitly omit

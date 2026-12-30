@@ -31,10 +31,13 @@ def main():
     for env in environments:
         if env.get('error') or not (REPO/'environments'/env['name']/'installed.json').exists():
             failures.append('environment: '+env['name'])
+    from query_campaign_inputs import verify_catalog
+    verify_catalog(json.loads((REPO/'migration/inventory/query-campaign-inputs.json').read_text()))
     if failures:
         raise SystemExit('Verification failed:\n'+'\n'.join(failures))
     print(f'PASS: {len(inventory)} source hashes, {len(REQUIRED)} required entry points, '
-          f'{len(environments)} Python environment exports and PostgreSQL specification.')
+          f'{len(environments)} Python environment exports, PostgreSQL specification '
+          'and query campaign input catalog.')
 
 
 if __name__=='__main__':

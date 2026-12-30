@@ -25,6 +25,15 @@ Provision fresh credentials and hardware allocations. Old service endpoints,
 PIDs, DB leases and status snapshots do not establish new-host readiness. Preserve
 unknown in-flight outcomes for review instead of blindly replaying oracle calls.
 
+The query author-VAE BOLT baseline and online BOLT cohorts2–4 have a dedicated
+[input restore bundle](QUERY_CAMPAIGN_INPUTS.md). It supplies the previously
+omitted frozen30 pool, matching extra20 pools, VAE service manifests and other
+pinned JSON dependencies. After restoring source, run
+`python migration/query_campaign_inputs.py restore --destination / --apply`
+on the destination and `python migration/query_campaign_inputs.py check --campaign cohort2`.
+The archive is pinned to an immutable HF revision; the checkpoint, service-token
+contents, database and destination service readiness remain separate inputs.
+
 ## 1. Keep the original layout
 
 Use Linux x86_64 and retain the `/root/data/...` and `/root/eb-public/...`
