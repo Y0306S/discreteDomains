@@ -21,6 +21,13 @@ base identity, training dataset/config and weight digest. Automatic results-stag
 exports omit weight tensors; a training-stage receipt is not a model-upload receipt.
 The original `final-models.json` remains the historical model inventory.
 
+For the requested combined query online method, each deployed cohort additionally
+requires a compatible selected **VAE + FSBO/normalization + ORPO/RL LLM** bundle,
+including explicit retained-parent decisions. See
+[QUERY_ONLINE_ADAPTATION.md](QUERY_ONLINE_ADAPTATION.md). Historical model bundles
+and standalone component training receipts do not establish that this combined
+method has been trained, evaluated or uploaded.
+
 Prepared historical bundles live at `/root/data/discreteDomains-final-models/hf`.
 They may contain local links; transfer actual payloads rather than dangling links.
 

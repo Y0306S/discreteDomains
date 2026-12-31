@@ -16,6 +16,7 @@ plan. **A Git clone alone does not contain those experiment inputs.**
 | Server migration steps | [docs/MIGRATION.md](docs/MIGRATION.md) |
 | Exact query BOLT starting pools and VAE service manifests | [docs/QUERY_CAMPAIGN_INPUTS.md](docs/QUERY_CAMPAIGN_INPUTS.md) |
 | December online protocols, SemanticOPT diagnosis and cohort artifacts | [docs/ONLINE_EXPERIMENTS.md](docs/ONLINE_EXPERIMENTS.md) |
+| Query online VAE + FSBO + ORPO/RL updates: required protocol and implementation gaps | [docs/QUERY_ONLINE_ADAPTATION.md](docs/QUERY_ONLINE_ADAPTATION.md) |
 | Experiment versions and commands | [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) |
 | Optional adaptive query FSBO: decoded-plan ranking, uniqueness and radius updates | [docs/QUERY_ADAPTIVE_FSBO.md](docs/QUERY_ADAPTIVE_FSBO.md) |
 | Final models, method mapping and Hugging Face transfer | [docs/MODELS.md](docs/MODELS.md) |

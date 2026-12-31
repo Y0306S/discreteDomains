@@ -26,6 +26,13 @@ capture, not the current health of remote processes.
 
 ## What “online” updates
 
+The requested **combined query method** updates the VAE, shared FSBO prior and
+ORPO+RL proposal LLM between completed cohorts. Its dependency order, compatible
+checkpoint promotion, validation/rollback and current implementation gaps are
+documented in [QUERY_ONLINE_ADAPTATION.md](QUERY_ONLINE_ADAPTATION.md), added on
+1 January 2027. The captured campaigns below implement separate component
+protocols; none establishes a completed coordinated three-component run.
+
 Continual FSBO updates its **shared FSBO prior between task cohorts** and resets
 target fitting to that prior at each acquisition batch. Its validation split
 remains the original source-validation split. It does not train the VAE.

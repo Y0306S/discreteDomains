@@ -15,6 +15,10 @@ Implementation is in
 - `test_adaptive_fsbo.py`: CPU policy, backend, staging and recovery regressions.
 
 This is a new policy implementation, not a newly evaluated optimization result.
+Its representation is fixed during evaluation. The separately requested
+[query online adaptation protocol](QUERY_ONLINE_ADAPTATION.md) updates the VAE,
+FSBO and ORPO+RL LLM between cohorts; enabling this adaptive search policy alone
+does not perform those training stages.
 Historical recipes omit `adaptive_fsbo`, so they retain the original fixed-width
 proposal path. Existing optimization journals cannot silently enable/disable the
 new policy. The code remains opt-in after restore; committing it does not launch
