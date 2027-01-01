@@ -12,6 +12,11 @@ is `/root/data/cys/baseline` (singular).
 
 ## December online additions
 
+For the January stock-Qwen + frozen-FSBO query recovery runner, use the dedicated
+[setup and launch guide](QUERY_STOCK_QWEN_RECOVERY.md). It includes a generated
+private token, destination SQL/model preflights, immutable input freezing and
+independent supervised execution. Old runtime receipts are intentionally excluded.
+
 Restore the [online protocol sources](ONLINE_EXPERIMENTS.md) and inspect
 `migration/inventory/online-sources.json` for captured and external dependencies.
 Use `online-artifacts.json` for cohort checkpoint identities and saved immutable

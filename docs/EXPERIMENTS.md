@@ -1,5 +1,13 @@
 # Experiment map
 
+The January 1 [stock-Qwen query recovery](QUERY_STOCK_QWEN_RECOVERY.md) adds
+the exact evaluation runner, frozen author-VAE/FSBO identities, priority first50
+cohort, structural prompt grammar, task-isolated journals and supervised launch
+tools. Its100 missing histories are fresh runs at800 observations per query.
+The existing HF export has100 complete histories; query cohort-1 ORPO/RL waits
+for the missing20 of its fixed first50. This entry does not establish that
+ORPO/RL training has run.
+
 The **29 December additions** are documented in [ONLINE_EXPERIMENTS.md](ONLINE_EXPERIMENTS.md):
 continual FSBO, cumulative LLM warm-start + BOLT/LOLBO (including TaskSet), base
 SemanticOPT, resumed top8/five-round-fit/freeze40 peptide RGPE, author-VAE query
